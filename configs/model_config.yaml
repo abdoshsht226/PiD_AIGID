@@ -1,0 +1,9 @@
+arch: resnet50                  # torchvision ResNet-50, fc replaced by Linear(2048, 2)
+input: PiD residual of a 256x256 RGB crop (no resizing, no normalisation)
+crop_size: 256
+crop_eval: center               # deterministic at validation / test / inference
+crop_train: random
+residual: "x - round(M_inv @ floor(M @ x)), M = RGB->YUV (BT.601, no offset)"
+classes: {0: REAL, 1: AI-GENERATED}
+positive_class: 1
+decision_threshold: 0.5         # on softmax P(AI-GENERATED)

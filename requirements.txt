@@ -1,12 +1,16 @@
-streamlit
-torch
-torchvision
-opencv-python-headless
-numpy
-Pillow
-matplotlib
-datasets
-huggingface_hub
-pandas
-scikit-learn
-tqdm
+# Install a CUDA build of PyTorch first, e.g. on Windows/Linux with an NVIDIA GPU:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# Tested with: Python 3.12, torch 2.11.0+cu128, torchvision 0.26.0
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+Pillow>=10.0
+pyarrow>=15.0
+scikit-learn>=1.4
+pandas>=2.1
+matplotlib>=3.8
+PyYAML>=6.0
+Flask>=3.0
+huggingface_hub>=0.23
+datasets>=2.19   # only needed by legacy/original_src
+opencv-python-headless>=4.8   # only needed by legacy/original_src

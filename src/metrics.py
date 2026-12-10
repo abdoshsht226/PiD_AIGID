@@ -1,85 +1,59 @@
-import os
-import csv
-from datetime import datetime
+"""Binary classification metrics. Positive class = 1 = AI-GENERATED, negative = 0 = REAL.
 
-import matplotlib
-matplotlib.use("Agg")  # headless backend -- no display needed/available on Kaggle/Colab batch runs
-import matplotlib.pyplot as plt
-
-# METRICS_DIR is env-var driven for the same reason CHECKPOINT_DIR is in model.py:
-# same code works unchanged on Colab (Drive-mounted path) or Kaggle (/kaggle/working,
-# or copied in from a Kaggle Dataset). Falls back to a local relative folder otherwise.
-METRICS_DIR = os.environ.get(
-    "PID_METRICS_DIR",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "metrics")
-)
-os.makedirs(METRICS_DIR, exist_ok=True)
-
-METRICS_CSV_PATH = os.path.join(METRICS_DIR, "metrics.csv")
-LEARNING_CURVE_PATH = os.path.join(METRICS_DIR, "learning_curves.png")
-
-_CSV_HEADER = ["timestamp", "epoch", "shard", "train_loss", "val_accuracy"]
+The original metrics.py only logged accuracy on a validation shard that (as the
+audit found) contained real images only. Everything here is computed from
+per-image probabilities so any threshold can be analysed afterwards.
+"""
+import numpy as np
+from sklearn.metrics import (average_precision_score, confusion_matrix, precision_recall_fscore_support,
+                             roc_auc_score, roc_curve)
 
 
-def log_metrics(epoch, shard_idx, train_loss, val_accuracy):
-    """
-    appends one row per validated shard to metrics.csv (creating it with a header
-    the first time), then regenerates the learning curve PNG from the FULL history
-    read back off disk. this is intentionally file-based rather than in-memory only,
-    so metrics survive a crash/disconnect/session restart on Kaggle or Colab --
-    the next session just keeps appending to the same file and the curves pick up
-    exactly where they left off.
-    """
-    file_exists = os.path.exists(METRICS_CSV_PATH)
-    with open(METRICS_CSV_PATH, "a", newline="") as f:
-        writer = csv.writer(f)
-        if not file_exists:
-            writer.writerow(_CSV_HEADER)
-        writer.writerow([
-            datetime.now().isoformat(timespec="seconds"),
-            epoch,
-            shard_idx,
-            f"{train_loss:.6f}",
-            f"{val_accuracy:.4f}",
-        ])
+def binary_metrics(y_true, p_fake, threshold=0.5):
+    y_true = np.asarray(y_true).astype(int)
+    p_fake = np.asarray(p_fake, dtype=np.float64)
+    y_pred = (p_fake >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+    n = len(y_true)
+    div = lambda a, b: float(a) / b if b else float("nan")
+    out = {
+        "n": int(n), "n_real": int((y_true == 0).sum()), "n_fake": int((y_true == 1).sum()),
+        "threshold": float(threshold),
+        "accuracy": div(tp + tn, n),
+        "precision": div(tp, tp + fp),
+        "recall": div(tp, tp + fn),             # = sensitivity = TPR on AI-generated
+        "sensitivity": div(tp, tp + fn),
+        "specificity": div(tn, tn + fp),        # = TNR on real photos
+        "fpr": div(fp, fp + tn), "fnr": div(fn, fn + tp),
+        "balanced_accuracy": 0.5 * (div(tp, tp + fn) + div(tn, tn + fp)) if (tp + fn) and (tn + fp) else float("nan"),
+        "tp": int(tp), "tn": int(tn), "fp": int(fp), "fn": int(fn),
+    }
+    p, r = out["precision"], out["recall"]
+    out["f1"] = 2 * p * r / (p + r) if p == p and r == r and (p + r) > 0 else float("nan")
+    both = len(np.unique(y_true)) == 2
+    out["roc_auc"] = float(roc_auc_score(y_true, p_fake)) if both else float("nan")
+    out["pr_auc"] = float(average_precision_score(y_true, p_fake)) if both else float("nan")
+    if both:
+        pr, rc, f1, sup = precision_recall_fscore_support(y_true, y_pred, labels=[0, 1], zero_division=0)
+        out["per_class"] = {name: {"precision": float(pr[k]), "recall": float(rc[k]), "f1": float(f1[k]), "support": int(sup[k])}
+                            for k, name in enumerate(["REAL", "AI-GENERATED"])}
+        out["macro_avg"] = {"precision": float(pr.mean()), "recall": float(rc.mean()), "f1": float(f1.mean())}
+        w = sup / sup.sum()
+        out["weighted_avg"] = {"precision": float((pr * w).sum()), "recall": float((rc * w).sum()), "f1": float((f1 * w).sum())}
+    return out
 
-    _plot_learning_curves()
 
-
-def _read_metrics_history():
+def threshold_sweep(y_true, p_fake, thresholds=None):
+    thresholds = np.linspace(0.05, 0.95, 19) if thresholds is None else thresholds
     rows = []
-    if not os.path.exists(METRICS_CSV_PATH):
-        return rows
-    with open(METRICS_CSV_PATH, "r", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            rows.append(row)
+    for t in thresholds:
+        m = binary_metrics(y_true, p_fake, t)
+        rows.append({k: m[k] for k in ("threshold", "accuracy", "precision", "recall", "specificity", "f1", "balanced_accuracy")})
     return rows
 
 
-def _plot_learning_curves():
-    rows = _read_metrics_history()
-    if not rows:
-        return
-
-    steps = list(range(1, len(rows) + 1))  # sequential validated-shard index; simplest x-axis, continuous across epoch boundaries
-    losses = [float(r["train_loss"]) for r in rows]
-    accs = [float(r["val_accuracy"]) for r in rows]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
-
-    ax1.plot(steps, losses, color="tab:red")
-    ax1.set_title("Training Loss (per validated shard)")
-    ax1.set_xlabel("Validated Shard #")
-    ax1.set_ylabel("Loss")
-    ax1.grid(alpha=0.3)
-
-    ax2.plot(steps, accs, color="tab:blue")
-    ax2.set_title("Validation Accuracy (per validated shard)")
-    ax2.set_xlabel("Validated Shard #")
-    ax2.set_ylabel("Accuracy (%)")
-    ax2.grid(alpha=0.3)
-
-    fig.tight_layout()
-    fig.savefig(LEARNING_CURVE_PATH, dpi=120)
-    plt.close(fig)  # avoid accumulating open figures across hundreds of shards
+def youden_threshold(y_true, p_fake):
+    """Threshold maximising TPR - FPR. Must only be fitted on validation data."""
+    fpr, tpr, thr = roc_curve(y_true, p_fake)
+    k = int(np.argmax(tpr - fpr))
+    return float(min(max(thr[k], 0.0), 1.0))
