@@ -147,9 +147,16 @@ python src/visualize.py --history logs/training_history.csv --eval results/eval/
 python src/explain.py --checkpoint results/checkpoints/best_model.pth --eval results/eval/improved_jpegaug
 ```
 
-`train.py` refuses to run without a CUDA GPU (`require_cuda: true`). Colab: open
-`notebooks/training_colab.ipynb` and `notebooks/evaluation_colab.ipynb`, which store data,
-checkpoints and results on Google Drive and resume automatically from `latest_checkpoint.pth`.
+`train.py` refuses to run without a CUDA GPU (`require_cuda: true`).
+
+**Full-data training on Google Colab.** `notebooks/training_colab.ipynb` continues from the
+released best model on ~172k SD v1.4 images (100 train files, `configs/data_plan_full.json`,
+`configs/training_config_colab.yaml`) with the same validation set. Open it in Colab
+(File -> Open notebook -> GitHub -> `abdoshsht226/PiD_AIGID`), choose a GPU runtime and Run all;
+checkpoints, logs and history go to Google Drive (`MyDrive/PiD_AIGID/`) and a re-run resumes from
+`latest_checkpoint.pth`. `notebooks/evaluation_colab.ipynb` then evaluates the result on the
+same test split and compares it with the local model. The starting weights' validation loss is
+the reference for `best_model.pth`, so continued training never replaces it with a worse model.
 
 ## 10. Repository layout
 

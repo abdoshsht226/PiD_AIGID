@@ -253,6 +253,11 @@ def main():
         log.info(f"[before training] val loss {m0['loss']:.4f} acc {m0['accuracy']:.4f} AUC {m0['roc_auc']:.4f} "
                  f"recall(AI) {m0['recall']:.4f} specificity(real) {m0['specificity']:.4f}")
         write_history()
+        # the starting weights are the reference: best_model.pth is only replaced by an epoch
+        # that beats them, so continuing training can never hand back a worse "best" model
+        best = m0["loss"] if es["monitor"] == "val_loss" else m0[es["monitor"].replace("val_", "")]
+        ckpt(os.path.join(ckpt_dir, "best_model.pth"), 0, 0)
+        log.info(f"reference {es['monitor']} of the starting weights = {best:.5f} (saved as best_model.pth, epoch 0)")
 
     # ---------------- epochs
     for epoch in range(start_epoch, t["epochs"]):
