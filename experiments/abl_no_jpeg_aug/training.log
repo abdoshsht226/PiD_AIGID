@@ -1,0 +1,83 @@
+2026-12-09 22:39:26 | GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU | VRAM 6.0 GiB | CUDA 12.8 | torch 2.11.0+cu128
+2026-12-09 22:39:30 | train images: 27905 (real 13942, fake 13963) | val images: 3403 (real 1668, fake 1735)
+2026-12-09 22:40:04 | model resnet50 init from checkpoints/checkpoint_shard_81.pth (legacy keys: ['epoch', 'loss', 'shard']; shard=81, epoch=0, loss=0.09768266975879669) | trainable params 23,512,130 (full)
+2026-12-09 22:40:17 | [before training] val loss 0.7357 acc 0.7405 AUC 0.7066 recall(AI) 0.4922 specificity(real) 0.9988
+2026-12-09 22:40:39 | epoch 1/5 step 50/873 | loss 0.0799 acc 0.9950 | lr 2.55e-05 | 74 img/s
+2026-12-09 22:40:50 | epoch 1/5 step 100/873 | loss 0.0497 acc 0.9966 | lr 5.05e-05 | 98 img/s
+2026-12-09 22:41:01 | epoch 1/5 step 150/873 | loss 0.0348 acc 0.9975 | lr 7.55e-05 | 110 img/s
+2026-12-09 22:41:12 | epoch 1/5 step 200/873 | loss 0.0272 acc 0.9980 | lr 1.00e-04 | 117 img/s
+2026-12-09 22:41:23 | epoch 1/5 step 250/873 | loss 0.0220 acc 0.9984 | lr 1.00e-04 | 122 img/s
+2026-12-09 22:41:34 | epoch 1/5 step 300/873 | loss 0.0187 acc 0.9985 | lr 9.99e-05 | 124 img/s
+2026-12-09 22:41:46 | epoch 1/5 step 350/873 | loss 0.0161 acc 0.9988 | lr 9.97e-05 | 127 img/s
+2026-12-09 22:41:57 | epoch 1/5 step 400/873 | loss 0.0143 acc 0.9988 | lr 9.94e-05 | 129 img/s
+2026-12-09 22:42:08 | epoch 1/5 step 450/873 | loss 0.0132 acc 0.9988 | lr 9.91e-05 | 130 img/s
+2026-12-09 22:42:19 | epoch 1/5 step 500/873 | loss 0.0122 acc 0.9989 | lr 9.87e-05 | 132 img/s
+2026-12-09 22:42:31 | epoch 1/5 step 550/873 | loss 0.0112 acc 0.9989 | lr 9.83e-05 | 132 img/s
+2026-12-09 22:42:42 | epoch 1/5 step 600/873 | loss 0.0103 acc 0.9990 | lr 9.78e-05 | 133 img/s
+2026-12-09 22:42:53 | epoch 1/5 step 650/873 | loss 0.0096 acc 0.9991 | lr 9.72e-05 | 134 img/s
+2026-12-09 22:43:04 | epoch 1/5 step 700/873 | loss 0.0090 acc 0.9991 | lr 9.65e-05 | 134 img/s
+2026-12-09 22:43:15 | epoch 1/5 step 750/873 | loss 0.0084 acc 0.9992 | lr 9.58e-05 | 135 img/s
+2026-12-09 22:43:27 | epoch 1/5 step 800/873 | loss 0.0079 acc 0.9992 | lr 9.50e-05 | 135 img/s
+2026-12-09 22:43:38 | epoch 1/5 step 850/873 | loss 0.0074 acc 0.9993 | lr 9.42e-05 | 135 img/s
+2026-12-09 22:43:56 | EPOCH epoch 1 | train_loss 0.0072 | train_acc 0.9993 | val_loss 3.0966 | val_acc 0.7414 | val_precision 1.0000 | val_recall 0.4928 | val_f1 0.6602 | val_specificity 1.0000 | val_roc_auc 0.7658 | lr 0.0001 | epoch_time_s 218.9761 | train_time_s 205.8528 | gpu_util_mean 93.1860 | gpu_mem_used_mb_max 2490.0000 | torch_max_mem_alloc_mb 2125.7822
+2026-12-09 22:43:58 | new best val_loss = 3.09659 -> best_model.pth
+2026-12-09 22:44:05 | epoch 2/5 step 28/873 | loss 0.0001 acc 1.0000 | lr 9.33e-05 | 136 img/s
+2026-12-09 22:44:16 | epoch 2/5 step 78/873 | loss 0.0001 acc 1.0000 | lr 9.23e-05 | 142 img/s
+2026-12-09 22:44:27 | epoch 2/5 step 128/873 | loss 0.0002 acc 1.0000 | lr 9.13e-05 | 143 img/s
+2026-12-09 22:44:39 | epoch 2/5 step 178/873 | loss 0.0001 acc 1.0000 | lr 9.02e-05 | 138 img/s
+2026-12-09 22:44:50 | epoch 2/5 step 228/873 | loss 0.0002 acc 1.0000 | lr 8.90e-05 | 139 img/s
+2026-12-09 22:45:01 | epoch 2/5 step 278/873 | loss 0.0001 acc 1.0000 | lr 8.78e-05 | 140 img/s
+2026-12-09 22:45:12 | epoch 2/5 step 328/873 | loss 0.0002 acc 0.9999 | lr 8.66e-05 | 141 img/s
+2026-12-09 22:45:24 | epoch 2/5 step 378/873 | loss 0.0002 acc 0.9999 | lr 8.53e-05 | 142 img/s
+2026-12-09 22:45:35 | epoch 2/5 step 428/873 | loss 0.0002 acc 0.9999 | lr 8.39e-05 | 141 img/s
+2026-12-09 22:45:46 | epoch 2/5 step 478/873 | loss 0.0002 acc 0.9999 | lr 8.25e-05 | 141 img/s
+2026-12-09 22:45:58 | epoch 2/5 step 528/873 | loss 0.0002 acc 0.9999 | lr 8.11e-05 | 141 img/s
+2026-12-09 22:46:09 | epoch 2/5 step 578/873 | loss 0.0002 acc 0.9999 | lr 7.96e-05 | 142 img/s
+2026-12-09 22:46:20 | epoch 2/5 step 628/873 | loss 0.0002 acc 1.0000 | lr 7.80e-05 | 142 img/s
+2026-12-09 22:46:33 | epoch 2/5 step 678/873 | loss 0.0002 acc 1.0000 | lr 7.65e-05 | 141 img/s
+2026-12-09 22:46:44 | epoch 2/5 step 728/873 | loss 0.0002 acc 1.0000 | lr 7.49e-05 | 141 img/s
+2026-12-09 22:46:55 | epoch 2/5 step 778/873 | loss 0.0003 acc 0.9999 | lr 7.32e-05 | 141 img/s
+2026-12-09 22:47:06 | epoch 2/5 step 828/873 | loss 0.0003 acc 0.9999 | lr 7.16e-05 | 141 img/s
+2026-12-09 22:47:36 | EPOCH epoch 2 | train_loss 0.0004 | train_acc 0.9999 | val_loss 4.4051 | val_acc 0.7414 | val_precision 1.0000 | val_recall 0.4928 | val_f1 0.6602 | val_specificity 1.0000 | val_roc_auc 0.7755 | lr 0.0001 | epoch_time_s 217.4997 | train_time_s 197.5696 | gpu_util_mean 90.5581 | gpu_mem_used_mb_max 2490.0000 | torch_max_mem_alloc_mb 2125.7822
+2026-12-09 22:47:38 | epoch 3/5 step 6/873 | loss 0.0001 acc 1.0000 | lr 6.99e-05 | 107 img/s
+2026-12-09 22:47:50 | epoch 3/5 step 56/873 | loss 0.0001 acc 1.0000 | lr 6.81e-05 | 132 img/s
+2026-12-09 22:48:01 | epoch 3/5 step 106/873 | loss 0.0001 acc 1.0000 | lr 6.64e-05 | 138 img/s
+2026-12-09 22:48:12 | epoch 3/5 step 156/873 | loss 0.0001 acc 1.0000 | lr 6.46e-05 | 140 img/s
+2026-12-09 22:48:23 | epoch 3/5 step 206/873 | loss 0.0001 acc 1.0000 | lr 6.28e-05 | 141 img/s
+2026-12-09 22:48:34 | epoch 3/5 step 256/873 | loss 0.0001 acc 1.0000 | lr 6.10e-05 | 142 img/s
+2026-12-09 22:48:46 | epoch 3/5 step 306/873 | loss 0.0000 acc 1.0000 | lr 5.91e-05 | 141 img/s
+2026-12-09 22:48:57 | epoch 3/5 step 356/873 | loss 0.0000 acc 1.0000 | lr 5.73e-05 | 141 img/s
+2026-12-09 22:49:08 | epoch 3/5 step 406/873 | loss 0.0000 acc 1.0000 | lr 5.54e-05 | 142 img/s
+2026-12-09 22:49:19 | epoch 3/5 step 456/873 | loss 0.0000 acc 1.0000 | lr 5.36e-05 | 142 img/s
+2026-12-09 22:49:30 | epoch 3/5 step 506/873 | loss 0.0000 acc 1.0000 | lr 5.17e-05 | 142 img/s
+2026-12-09 22:49:42 | epoch 3/5 step 556/873 | loss 0.0000 acc 1.0000 | lr 4.98e-05 | 141 img/s
+2026-12-09 22:49:53 | epoch 3/5 step 606/873 | loss 0.0000 acc 1.0000 | lr 4.80e-05 | 142 img/s
+2026-12-09 22:50:04 | epoch 3/5 step 656/873 | loss 0.0000 acc 1.0000 | lr 4.61e-05 | 142 img/s
+2026-12-09 22:50:15 | epoch 3/5 step 706/873 | loss 0.0000 acc 1.0000 | lr 4.43e-05 | 142 img/s
+2026-12-09 22:50:26 | epoch 3/5 step 756/873 | loss 0.0000 acc 1.0000 | lr 4.24e-05 | 142 img/s
+2026-12-09 22:50:38 | epoch 3/5 step 806/873 | loss 0.0000 acc 1.0000 | lr 4.06e-05 | 142 img/s
+2026-12-09 22:50:49 | epoch 3/5 step 856/873 | loss 0.0000 acc 1.0000 | lr 3.88e-05 | 142 img/s
+2026-12-09 22:51:12 | EPOCH epoch 3 | train_loss 0.0000 | train_acc 1.0000 | val_loss 3.5242 | val_acc 0.7414 | val_precision 1.0000 | val_recall 0.4928 | val_f1 0.6602 | val_specificity 1.0000 | val_roc_auc 0.8011 | lr 0.0000 | epoch_time_s 216.1913 | train_time_s 196.5796 | gpu_util_mean 90.3571 | gpu_mem_used_mb_max 2490.0000 | torch_max_mem_alloc_mb 2125.7822
+2026-12-09 22:51:21 | epoch 4/5 step 34/873 | loss 0.0000 acc 1.0000 | lr 3.70e-05 | 137 img/s
+2026-12-09 22:51:32 | epoch 4/5 step 84/873 | loss 0.0002 acc 1.0000 | lr 3.52e-05 | 142 img/s
+2026-12-09 22:51:43 | epoch 4/5 step 134/873 | loss 0.0001 acc 1.0000 | lr 3.34e-05 | 143 img/s
+2026-12-09 22:51:55 | epoch 4/5 step 184/873 | loss 0.0001 acc 1.0000 | lr 3.17e-05 | 139 img/s
+2026-12-09 22:52:06 | epoch 4/5 step 234/873 | loss 0.0001 acc 1.0000 | lr 3.00e-05 | 141 img/s
+2026-12-09 22:52:17 | epoch 4/5 step 284/873 | loss 0.0001 acc 1.0000 | lr 2.83e-05 | 141 img/s
+2026-12-09 22:52:28 | epoch 4/5 step 334/873 | loss 0.0001 acc 1.0000 | lr 2.66e-05 | 142 img/s
+2026-12-09 22:52:39 | epoch 4/5 step 384/873 | loss 0.0001 acc 1.0000 | lr 2.50e-05 | 142 img/s
+2026-12-09 22:52:53 | epoch 4/5 step 434/873 | loss 0.0004 acc 0.9999 | lr 2.34e-05 | 138 img/s
+2026-12-09 22:53:04 | epoch 4/5 step 484/873 | loss 0.0004 acc 0.9999 | lr 2.19e-05 | 139 img/s
+2026-12-09 22:53:15 | epoch 4/5 step 534/873 | loss 0.0004 acc 0.9999 | lr 2.04e-05 | 140 img/s
+2026-12-09 22:53:26 | epoch 4/5 step 584/873 | loss 0.0003 acc 0.9999 | lr 1.89e-05 | 140 img/s
+2026-12-09 22:53:37 | epoch 4/5 step 634/873 | loss 0.0003 acc 1.0000 | lr 1.75e-05 | 140 img/s
+2026-12-09 22:53:49 | epoch 4/5 step 684/873 | loss 0.0003 acc 1.0000 | lr 1.61e-05 | 140 img/s
+2026-12-09 22:54:00 | epoch 4/5 step 734/873 | loss 0.0003 acc 1.0000 | lr 1.48e-05 | 140 img/s
+2026-12-09 22:54:11 | epoch 4/5 step 784/873 | loss 0.0002 acc 1.0000 | lr 1.35e-05 | 141 img/s
+2026-12-09 22:54:23 | epoch 4/5 step 834/873 | loss 0.0002 acc 1.0000 | lr 1.23e-05 | 141 img/s
+2026-12-09 22:54:50 | EPOCH epoch 4 | train_loss 0.0002 | train_acc 1.0000 | val_loss 3.7763 | val_acc 0.7414 | val_precision 1.0000 | val_recall 0.4928 | val_f1 0.6602 | val_specificity 1.0000 | val_roc_auc 0.7691 | lr 0.0000 | epoch_time_s 217.1643 | train_time_s 197.8587 | gpu_util_mean 85.1163 | gpu_mem_used_mb_max 2490.0000 | torch_max_mem_alloc_mb 2125.7822
+2026-12-09 22:54:51 | early stopping: no improvement in val_loss for 3 epochs
+2026-12-09 22:55:05 | verify best_model.pth: epoch 1 val acc 0.7414 AUC 0.7658 loss 3.0966
+2026-12-09 22:55:19 | verify final_model.pth: epoch 4 val acc 0.7414 AUC 0.7691 loss 3.7763
+2026-12-09 22:55:33 | verify latest_checkpoint.pth: epoch 4 val acc 0.7414 AUC 0.7691 loss 3.7763
+2026-12-09 22:55:33 | TRAINING DONE

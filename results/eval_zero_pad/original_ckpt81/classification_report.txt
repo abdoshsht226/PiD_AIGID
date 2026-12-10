@@ -1,0 +1,27 @@
+Checkpoint: checkpoints/checkpoint_shard_81.pth
+Positive class: AI-GENERATED (1); negative: REAL (0); threshold 0.5 on P(AI)
+Test images: 32000 (real 16000, AI 16000) from the official GenImage test split
+
+class          precision    recall        f1   support
+REAL              0.9008    0.9992    0.9475     16000
+AI-GENERATED      0.9992    0.8900    0.9414     16000
+macro_avg         0.9500    0.9446    0.9445     32000
+weighted_avg      0.9500    0.9446    0.9445     32000
+
+accuracy 0.9446 | balanced acc 0.9446 | ROC-AUC 0.9991 | PR-AUC 0.9992
+specificity 0.9992 | sensitivity 0.8900 | FPR 0.0008 | FNR 0.1100
+confusion [[TN FP],[FN TP]] = [[15988 12],[1760 14240]]
+
+Per generator (threshold 0.5):
+generator        acc  real acc  AI acc     AUC      AP
+SDv1.4        0.9962    0.9990  0.9935  0.9999  0.9999
+SDv1.5        0.9938    0.9995  0.9880  0.9995  0.9997
+Midjourney    0.9872    0.9995  0.9750  0.9992  0.9994
+Wukong        0.9908    0.9995  0.9820  0.9998  0.9998
+VQDM          0.9988    0.9980  0.9995  0.9999  0.9999
+ADM           0.9942    1.0000  0.9885  0.9989  0.9993
+GLIDE         0.9860    0.9990  0.9730  0.9993  0.9993
+BigGAN        0.6100    0.9995  0.2205  0.9962  0.9930
+
+mean over generators: acc 0.9446 AUC 0.9991
+val-tuned threshold (Youden J on validation only) = 0.4127; overall acc at it = 0.9636

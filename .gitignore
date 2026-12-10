@@ -1,1 +1,22 @@
+# model weights: kept locally / in the GitHub release, not in git
 *.pth
+*.pth.tmp
+experiments/*/checkpoints/
+results/checkpoints/
+# data
+*.arrow
+data/
+# python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+# large per-image prediction dumps of the ablation runs (kept for original + final model only)
+results/eval/abl_*/predictions.csv
+results/eval/abl_*/val_predictions.csv
+# misc
+*.log.tmp
+.DS_Store
+results/eval_zero_pad/*/predictions.csv
+results/eval_zero_pad/*/val_predictions.csv
