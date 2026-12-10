@@ -1,0 +1,9 @@
+experiment,acc_zero_pad,acc_wrap_pad,BigGAN_acc_zero_pad,BigGAN_acc_wrap_pad,auc_zero_pad,auc_wrap_pad
+abl_frozen_backbone,0.9159,0.9752,0.4825,0.962,0.8934,0.9969
+abl_imagenet_init,0.9035,0.9616,0.4905,0.961,0.9354,0.9909
+abl_label_smoothing,0.918,0.9773,0.4898,0.9688,0.95,0.9955
+abl_lr_3e-5,0.9195,0.9784,0.489,0.9655,0.9276,0.9967
+abl_no_jpeg_aug,0.9772,0.9982,0.827,0.9948,0.9999,0.9999
+abl_resnet18,0.9071,0.9631,0.4868,0.9413,0.9429,0.9913
+improved_jpegaug,0.913,0.9725,0.4903,0.9712,0.9446,0.9961
+original_ckpt81,0.9446,0.9912,0.61,0.983,0.9991,0.9991

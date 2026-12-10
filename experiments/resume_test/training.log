@@ -1,0 +1,60 @@
+2026-12-10 14:38:11 | GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU | VRAM 6.0 GiB | CUDA 12.8 | torch 2.11.0+cu128
+2026-12-10 14:38:11 | train images: 640 (real 320, fake 320) | val images: 128 (real 64, fake 64)
+2026-12-10 14:38:13 | model resnet50 init from checkpoints/checkpoint_shard_81.pth (legacy keys: ['epoch', 'loss', 'shard']; shard=81, epoch=0, loss=0.09768266975879669) | trainable params 23,512,130 (full)
+2026-12-10 14:38:19 | [before training] val loss 0.7612 acc 0.7266 AUC 0.7018 recall(AI) 0.4531 specificity(real) 1.0000
+2026-12-10 14:38:20 | epoch 1/2 step 1/20 | loss 0.7250 acc 0.6562 | lr 1.00e-06 | 27 img/s
+2026-12-10 14:38:21 | epoch 1/2 step 2/20 | loss 0.6578 acc 0.7031 | lr 1.50e-06 | 46 img/s
+2026-12-10 14:38:21 | epoch 1/2 step 3/20 | loss 0.6873 acc 0.6354 | lr 2.00e-06 | 60 img/s
+2026-12-10 14:38:21 | epoch 1/2 step 4/20 | loss 0.6315 acc 0.6797 | lr 2.50e-06 | 61 img/s
+2026-12-10 14:38:21 | epoch 1/2 step 5/20 | loss 0.6388 acc 0.6813 | lr 3.00e-06 | 69 img/s
+2026-12-10 14:38:22 | epoch 1/2 step 6/20 | loss 0.6547 acc 0.6667 | lr 3.50e-06 | 76 img/s
+2026-12-10 14:38:22 | epoch 1/2 step 7/20 | loss 0.6269 acc 0.6875 | lr 4.00e-06 | 74 img/s
+2026-12-10 14:38:22 | epoch 1/2 step 8/20 | loss 0.6334 acc 0.6797 | lr 4.50e-06 | 79 img/s
+2026-12-10 14:38:23 | epoch 1/2 step 9/20 | loss 0.6398 acc 0.6736 | lr 5.00e-06 | 83 img/s
+2026-12-10 14:38:23 | epoch 1/2 step 10/20 | loss 0.6208 acc 0.6875 | lr 5.50e-06 | 81 img/s
+2026-12-10 14:38:23 | epoch 1/2 step 11/20 | loss 0.6143 acc 0.6847 | lr 6.00e-06 | 84 img/s
+2026-12-10 14:38:24 | epoch 1/2 step 12/20 | loss 0.6236 acc 0.6719 | lr 6.50e-06 | 87 img/s
+2026-12-10 14:38:24 | epoch 1/2 step 13/20 | loss 0.5990 acc 0.6851 | lr 7.00e-06 | 85 img/s
+2026-12-10 14:38:24 | epoch 1/2 step 14/20 | loss 0.5986 acc 0.6830 | lr 7.50e-06 | 87 img/s
+2026-12-10 14:38:24 | epoch 1/2 step 15/20 | loss 0.6071 acc 0.6792 | lr 8.00e-06 | 90 img/s
+2026-12-10 14:38:25 | epoch 1/2 step 16/20 | loss 0.6112 acc 0.6816 | lr 8.50e-06 | 88 img/s
+2026-12-10 14:38:25 | epoch 1/2 step 17/20 | loss 0.6384 acc 0.6654 | lr 9.00e-06 | 90 img/s
+2026-12-10 14:38:25 | epoch 1/2 step 18/20 | loss 0.6331 acc 0.6701 | lr 9.50e-06 | 92 img/s
+=== process killed with taskkill /F during epoch 1 (simulated interruption) ===
+2026-12-10 14:38:34 | GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU | VRAM 6.0 GiB | CUDA 12.8 | torch 2.11.0+cu128
+2026-12-10 14:38:35 | train images: 640 (real 320, fake 320) | val images: 128 (real 64, fake 64)
+2026-12-10 14:38:36 | model resnet50 init from ImageNet weights | trainable params 23,512,130 (full)
+2026-12-10 14:38:36 | RESUMED from experiments/resume_test/checkpoints/latest_checkpoint.pth: epoch 0, step-in-epoch 15, global step 15, best inf
+2026-12-10 14:38:42 | epoch 1/2 step 16/20 | loss 0.5289 acc 0.6875 | lr 8.50e-06 | 6 img/s
+2026-12-10 14:38:42 | epoch 1/2 step 17/20 | loss 0.6200 acc 0.6250 | lr 9.00e-06 | 12 img/s
+2026-12-10 14:38:42 | epoch 1/2 step 18/20 | loss 0.6319 acc 0.6458 | lr 9.50e-06 | 17 img/s
+2026-12-10 14:38:43 | epoch 1/2 step 19/20 | loss 0.6622 acc 0.6172 | lr 1.00e-05 | 21 img/s
+2026-12-10 14:38:43 | epoch 1/2 step 20/20 | loss 0.6697 acc 0.6250 | lr 1.05e-05 | 25 img/s
+2026-12-10 14:38:44 | EPOCH epoch 1 | train_loss 0.6697 | train_acc 0.6250 | val_loss 0.6099 | val_acc 0.7109 | val_precision 0.8857 | val_recall 0.4844 | val_f1 0.6263 | val_specificity 0.9375 | val_roc_auc 0.6736 | lr 0.0000 | epoch_time_s 7.2998 | train_time_s 6.3736 | gpu_util_mean 36.0000 | gpu_mem_used_mb_max 2453.0000 | torch_max_mem_alloc_mb 2130.2817
+2026-12-10 14:38:44 | new best val_loss = 0.60990 -> best_model.pth
+2026-12-10 14:38:45 | epoch 2/2 step 1/20 | loss 0.7031 acc 0.6250 | lr 1.10e-05 | 62 img/s
+2026-12-10 14:38:45 | epoch 2/2 step 2/20 | loss 0.6453 acc 0.6719 | lr 1.15e-05 | 57 img/s
+2026-12-10 14:38:46 | epoch 2/2 step 3/20 | loss 0.5816 acc 0.7083 | lr 1.20e-05 | 71 img/s
+2026-12-10 14:38:46 | epoch 2/2 step 4/20 | loss 0.5816 acc 0.7031 | lr 1.25e-05 | 82 img/s
+2026-12-10 14:38:46 | epoch 2/2 step 5/20 | loss 0.5750 acc 0.7063 | lr 1.30e-05 | 77 img/s
+2026-12-10 14:38:47 | epoch 2/2 step 6/20 | loss 0.5581 acc 0.7135 | lr 1.35e-05 | 83 img/s
+2026-12-10 14:38:47 | epoch 2/2 step 7/20 | loss 0.5413 acc 0.7366 | lr 1.40e-05 | 89 img/s
+2026-12-10 14:38:47 | epoch 2/2 step 8/20 | loss 0.5443 acc 0.7305 | lr 1.45e-05 | 84 img/s
+2026-12-10 14:38:48 | epoch 2/2 step 9/20 | loss 0.5805 acc 0.6979 | lr 1.50e-05 | 88 img/s
+2026-12-10 14:38:48 | epoch 2/2 step 10/20 | loss 0.5869 acc 0.6875 | lr 1.55e-05 | 92 img/s
+2026-12-10 14:38:48 | epoch 2/2 step 11/20 | loss 0.5958 acc 0.6761 | lr 1.60e-05 | 88 img/s
+2026-12-10 14:38:48 | epoch 2/2 step 12/20 | loss 0.6103 acc 0.6719 | lr 1.65e-05 | 91 img/s
+2026-12-10 14:38:49 | epoch 2/2 step 13/20 | loss 0.6323 acc 0.6538 | lr 1.70e-05 | 94 img/s
+2026-12-10 14:38:49 | epoch 2/2 step 14/20 | loss 0.6319 acc 0.6451 | lr 1.75e-05 | 90 img/s
+2026-12-10 14:38:49 | epoch 2/2 step 15/20 | loss 0.6314 acc 0.6458 | lr 1.80e-05 | 92 img/s
+2026-12-10 14:38:50 | epoch 2/2 step 16/20 | loss 0.6286 acc 0.6484 | lr 1.85e-05 | 94 img/s
+2026-12-10 14:38:51 | epoch 2/2 step 17/20 | loss 0.6192 acc 0.6544 | lr 1.90e-05 | 81 img/s
+2026-12-10 14:38:51 | epoch 2/2 step 18/20 | loss 0.6216 acc 0.6528 | lr 1.95e-05 | 83 img/s
+2026-12-10 14:38:51 | epoch 2/2 step 19/20 | loss 0.6131 acc 0.6612 | lr 2.00e-05 | 85 img/s
+2026-12-10 14:38:52 | epoch 2/2 step 20/20 | loss 0.6060 acc 0.6672 | lr 2.05e-05 | 84 img/s
+2026-12-10 14:38:53 | EPOCH epoch 2 | train_loss 0.6060 | train_acc 0.6672 | val_loss 0.5480 | val_acc 0.6953 | val_precision 0.7451 | val_recall 0.5938 | val_f1 0.6609 | val_specificity 0.7969 | val_roc_auc 0.7437 | lr 0.0000 | epoch_time_s 8.4119 | train_time_s 7.6241 | gpu_util_mean 76.5000 | gpu_mem_used_mb_max 3079.0000 | torch_max_mem_alloc_mb 2129.2817
+2026-12-10 14:38:53 | new best val_loss = 0.54797 -> best_model.pth
+2026-12-10 14:38:55 | verify best_model.pth: epoch 2 val acc 0.6953 AUC 0.7437 loss 0.5480
+2026-12-10 14:38:57 | verify final_model.pth: epoch 2 val acc 0.6953 AUC 0.7437 loss 0.5480
+2026-12-10 14:38:58 | verify latest_checkpoint.pth: epoch 2 val acc 0.6953 AUC 0.7437 loss 0.5480
+2026-12-10 14:38:58 | TRAINING DONE

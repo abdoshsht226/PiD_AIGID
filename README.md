@@ -1,0 +1,188 @@
+# PiD_AIGID: AI-generated image detection with Pixelwise Decomposition residuals
+
+A binary detector, **REAL** photograph vs **AI-GENERATED** image, that implements the residual
+of *"PiD: Generalized AI-Generated Images Detection with Pixelwise Decomposition Residuals"*
+and classifies it with a ResNet-50. This branch (`deep-learning-improvements`) audits the
+original project, fixes its data, training and evaluation pipeline, continues training from
+the existing checkpoint on a GPU, and evaluates the result on the official GenImage test split
+of eight generators.
+
+Reports: [audit](reports/project_audit.md) · [training](reports/training_report.md) ·
+[evaluation](reports/evaluation_report.md) · [technical report](reports/technical_report.md) ·
+[final project report](reports/final_project_report.md)
+
+## 1. Problem and objectives
+
+Given an image, decide whether it was captured by a camera (negative class, 0, REAL) or
+produced by a generative model (positive class, 1, AI-GENERATED). Objectives of this work:
+continue training from `checkpoint_shard_81.pth` instead of starting over, measure
+generalisation to generators that were not seen in training, measure robustness to
+everyday post-processing (JPEG, resizing, blur), remove dataset shortcuts, and ship a
+reproducible pipeline, an inference app and documentation.
+
+## 2. Dataset
+
+[GenImage](https://github.com/GenImage-Dataset/GenImage) (Zhu et al., NeurIPS 2023) in the
+Arrow re-packaging [`nebula/GenImage-arrow`](https://huggingface.co/datasets/nebula/GenImage-arrow),
+CC BY-NC-SA 4.0 (non-commercial use only). Eight generators (ADM, BigGAN, GLIDE, Midjourney,
+SD v1.4, SD v1.5, VQDM, Wukong), each with ~160k real (ImageNet) + ~162k generated training
+images and 6k + 6k test images (SD v1.5: 8k + 8k). Total ~630 GB.
+
+Subset used here (download bandwidth ~2-3 MB/s; 20 GB downloaded and SHA-256 verified):
+
+| Split | Source | Real | AI-generated |
+|---|---|---|---|
+| train | 16 files of the SD v1.4 train leaf | 13,942 | 13,963 |
+| validation | 2 other SD v1.4 train files | 1,668 | 1,735 |
+| test | official GenImage test split, 2,000 + 2,000 per generator | 16,000 | 16,000 |
+
+Statistics (`results/metrics/dataset_stats.json`): every real image is a JPEG and every
+generated image a PNG, in all three splits; real images have varying sizes, generated ones are
+fixed (BigGAN 128 px, ADM/GLIDE/VQDM 256 px, SD/Wukong 512 px, Midjourney ~1024 px).
+Byte-identical duplicates: 9 among 89,535 rows, of which 4 are ImageNet photos that appear in
+both the SD v1.4 training subset and a test subset (listed in `results/metrics/duplicates.json`;
+4 of 32,000 test images, negligible).
+
+## 3. Pre-processing and augmentation
+
+RGB conversion -> 256x256 crop (random in training, centre otherwise; **no resizing**, small
+images are tiled) -> PiD residual `x - round(M^-1 floor(M x))` with M = RGB->YUV. Training
+augmentation: horizontal flip, **JPEG re-compression (p = 0.5, q 65-100) of both classes** to
+remove the JPEG-vs-PNG shortcut, mild Gaussian blur (p = 0.1). Details and justification:
+[technical report](reports/technical_report.md).
+
+## 4. Model and training
+
+ResNet-50 (ImageNet initialisation, then the user's checkpoint 81) with a `Linear(2048, 2)`
+head, cross-entropy, AdamW (lr 1e-4, wd 0.05), 200-step warm-up + cosine decay, fp16 AMP,
+gradient clipping 1.0, batch 32, early stopping on validation loss (patience 3), resumable
+checkpoints every 250 steps and every epoch.
+
+Trained on an **NVIDIA RTX 3050 6 GB Laptop GPU** (PyTorch 2.11 + CUDA 12.8): 12 epochs, then
+3 more resumed epochs that did not improve validation loss (early stop). Best = epoch 12.
+Google Colab could not be used (no Colab integration was available); the notebooks in
+`notebooks/` reproduce the same run on Colab.
+
+### Checkpoint restoration
+
+`checkpoints/checkpoint_shard_81.pth` is a complete single-file checkpoint with the model
+weights (loaded with `strict=True`), a stateless SGD optimizer (momentum 0, nothing to restore),
+`shard=81` (data shard, not epoch) and `epoch=0`. It has no scheduler, AMP scaler or RNG state.
+It was trained on Midjourney images only. The file is never modified. New checkpoints contain
+model, optimizer, scheduler, scaler, epoch, step-in-epoch, best metric, config, history and RNG
+states.
+
+## 5. Results (official GenImage test split, 32,000 images, threshold 0.5)
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Acc. JPEG q95 | Acc. JPEG q75 | Acc. resize x0.5 | Acc. blur s1 |
+|---|---|---|---|---|---|---|---|---|---|
+| original checkpoint 81 | 0.991 | 0.999 | 0.983 | 0.991 | 0.999 | 0.501 | 0.503 | 0.558 | 0.588 |
+| fine-tuned, no JPEG augmentation | **0.998** | 1.000 | 0.996 | 0.998 | 1.000 | 0.500 | 0.500 | 0.551 | 0.564 |
+| **improved (fine-tuned + JPEG aug.)** | 0.973 | 0.981 | 0.963 | 0.972 | 0.996 | **0.702** | **0.656** | **0.797** | **0.863** |
+
+The two models trained without JPEG augmentation score highest on the clean test set because
+they detect the file format: re-save the AI images as JPEG (quality 95) and they call
+**every one** of them real (AI recall 0.3 % / 0.0 %). The improved model gives up 1.9 points of clean accuracy against checkpoint 81 (2.6 against the no-augmentation model)
+and is the only one that still works after JPEG compression, resizing and blur.
+It is the model used by the app. Per generator (improved model): SD v1.4 98.9 %, SD v1.5 99.4 %,
+Midjourney 98.8 %, Wukong 99.2 %, VQDM 99.0 %, ADM 88.9 %, GLIDE 96.8 %, BigGAN 97.1 %.
+
+All experiments (`results/metrics/experiment_comparison.csv`, `cross_generator_results.csv`):
+original vs improved, no-JPEG-augmentation, ImageNet instead of checkpoint-81 initialisation,
+frozen backbone, lower learning rate, ResNet-18, label smoothing. See the
+[evaluation report](reports/evaluation_report.md).
+
+## 6. Visualisations (`results/visualizations/`)
+
+`training_curves.png`, `confusion_matrix.png`, `normalized_confusion_matrix.png`,
+`roc_curve.png`, `precision_recall_curve.png`, `roc_pr_curves.png`,
+`per_class_performance.png`, `confidence_distribution.png`, `threshold_analysis.png`,
+`cross_generator_comparison.png`, `robustness_results.png`, `experiment_comparison.png`,
+`gradcam/` (Grad-CAM for correct, false-positive and false-negative examples) and
+`results/predictions/` (example galleries). Every figure is regenerated by
+`src/visualize.py` / `src/explain.py` from the saved predictions.
+
+## 7. Installation
+
+```bash
+git clone -b deep-learning-improvements https://github.com/abdoshsht226/PiD_AIGID.git
+cd PiD_AIGID
+python -m venv .venv && .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+```
+
+Model weights are attached to the GitHub release
+[`v2.0-dl-improvements`](https://github.com/abdoshsht226/PiD_AIGID/releases/tag/v2.0-dl-improvements):
+save `pid_resnet50_best_epoch12.pth` as `results/checkpoints/best_model.pth` (used by the app),
+`pid_resnet50_final_epoch15.pth` as `final_model.pth`, and
+`latest_checkpoint_epoch15_resumable.pth` (optimizer, scheduler, scaler, RNG) as
+`latest_checkpoint.pth` to resume training.
+
+## 8. Inference and the web app
+
+```bash
+python src/inference.py images/                     # every image in a folder
+python app.py                                       # http://127.0.0.1:5000
+```
+
+The app loads `results/checkpoints/best_model.pth` once (override with `PID_MODEL_PATH`), runs
+in eval mode under `torch.inference_mode`, analyses the deterministic centre 256x256 crop with
+exactly the evaluation pre-processing, and returns REAL / AI-GENERATED with the probability of
+each class (decision threshold 0.5, `PID_THRESHOLD`). Corrupted files, non-images and files over
+20 MB get a clear error message. Supported: JPEG, PNG, WebP, BMP, TIFF, GIF.
+
+## 9. Reproducing training and evaluation
+
+```bash
+python scripts/download_data.py configs/data_plan.json D:/pid_data/hf val,test,train   # ~20 GB
+python src/train.py --config configs/training_config.yaml --set data.root=D:/pid_data/hf
+python src/train.py --config configs/training_config.yaml --resume experiments/improved_jpegaug/checkpoints/latest_checkpoint.pth
+bash scripts/run_experiments.sh            # main run + all ablations + evaluation
+python src/evaluate.py --checkpoint results/checkpoints/best_model.pth --name improved --robustness
+python scripts/summarize.py                # experiment_comparison.csv
+python src/visualize.py --history logs/training_history.csv --eval results/eval/improved_jpegaug \
+       --compare results/eval/original_ckpt81 results/eval/abl_no_jpeg_aug \
+       --labels "original ckpt81" "no JPEG aug" "improved (JPEG aug)" --ablation results/metrics/experiment_comparison.csv
+python src/explain.py --checkpoint results/checkpoints/best_model.pth --eval results/eval/improved_jpegaug
+```
+
+`train.py` refuses to run without a CUDA GPU (`require_cuda: true`). Colab: open
+`notebooks/training_colab.ipynb` and `notebooks/evaluation_colab.ipynb`, which store data,
+checkpoints and results on Google Drive and resume automatically from `latest_checkpoint.pth`.
+
+## 10. Repository layout
+
+```
+src/        pid.py (residual), data.py, loader.py, model.py, train.py, evaluate.py,
+            metrics.py, visualize.py, explain.py, inference.py
+app.py, templates/   Flask app
+configs/    training_config.yaml, model_config.yaml, data_plan.json
+scripts/    plan_downloads.py, download_data.py, dataset_stats.py, run_experiments.sh, summarize.py
+experiments/<run>/   config_used.yaml, training.log, training_history.csv/json (weights not in git)
+results/    eval/ (per-model metrics, predictions, robustness), eval_zero_pad/, metrics/,
+            visualizations/, predictions/
+logs/       training.log, training_history.csv/json of the final model
+reports/    audit, training, evaluation, technical and final reports
+legacy/     the original implementation, unchanged
+notebooks/  Colab notebooks
+```
+
+## 11. Limitations
+
+* Trained on 28k SD v1.4 images (bandwidth limit), not on the full 324k.
+* Robustness is improved but still limited: under JPEG q75 the improved model reaches 65.6 %.
+* ADM is the weakest generator (88.9 %), 80 % recall on ADM fakes.
+* On a handful of the user's own phone photos (`images/`) the improved model returns
+  P(AI) between 0.50 and 0.93, i.e. false positives; camera-phone JPEG processing differs from
+  the ImageNet photos of GenImage. Treat app outputs on personal photos with care.
+* No independent second dataset was available locally, so cross-dataset evaluation is limited
+  to the cross-generator tests and the small `images/` sanity set.
+* Training ran on a laptop GPU, not on Colab.
+
+## 12. Future work
+
+Train on more generators and on real photos from other sources (phones, social media
+re-compression); match JPEG statistics of real and fake images during training instead of
+random re-compression; multi-crop test-time averaging; calibrate probabilities; add an
+independent benchmark (e.g. Chameleon, WildFake).

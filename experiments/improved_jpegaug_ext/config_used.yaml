@@ -1,0 +1,48 @@
+run_name: improved_jpegaug_ext
+output_dir: experiments
+seed: 42
+require_cuda: true
+data:
+  plan: configs/data_plan.json
+  root: D:/pid_data/hf
+  num_workers: 6
+  max_train_per_class: null
+  max_val_per_class: null
+  val_jpeg_mix: true
+model:
+  arch: resnet50
+  imagenet_pretrained: true
+  init_checkpoint: checkpoints/checkpoint_shard_81.pth
+  trainable: full
+augmentation:
+  hflip_p: 0.5
+  jpeg_p: 0.5
+  jpeg_quality:
+  - 65
+  - 100
+  blur_p: 0.1
+  blur_sigma:
+  - 0.1
+  - 1.0
+  random_crop: true
+optim:
+  name: adamw
+  lr: 0.0001
+  weight_decay: 0.05
+  warmup_steps: 200
+  min_lr_ratio: 0.01
+  label_smoothing: 0.0
+train:
+  epochs: 18
+  batch_size: 32
+  grad_accum_steps: 1
+  eval_batch_size: 64
+  amp: true
+  grad_clip: 1.0
+  log_every_steps: 50
+  save_every_steps: 250
+early_stopping:
+  monitor: val_loss
+  mode: min
+  patience: 3
+  min_delta: 0.0005

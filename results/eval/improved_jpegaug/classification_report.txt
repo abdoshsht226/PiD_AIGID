@@ -1,0 +1,27 @@
+Checkpoint: experiments/improved_jpegaug/checkpoints/best_model.pth
+Positive class: AI-GENERATED (1); negative: REAL (0); threshold 0.5 on P(AI)
+Test images: 32000 (real 16000, AI 16000) from the official GenImage test split
+
+class          precision    recall        f1   support
+REAL              0.9639    0.9818    0.9728     16000
+AI-GENERATED      0.9814    0.9633    0.9722     16000
+macro_avg         0.9727    0.9725    0.9725     32000
+weighted_avg      0.9727    0.9725    0.9725     32000
+
+accuracy 0.9725 | balanced acc 0.9725 | ROC-AUC 0.9961 | PR-AUC 0.9967
+specificity 0.9818 | sensitivity 0.9633 | FPR 0.0182 | FNR 0.0367
+confusion [[TN FP],[FN TP]] = [[15708 292],[588 15412]]
+
+Per generator (threshold 0.5):
+generator        acc  real acc  AI acc     AUC      AP
+SDv1.4        0.9885    0.9775  0.9995  0.9998  0.9998
+SDv1.5        0.9938    0.9880  0.9995  0.9998  0.9998
+Midjourney    0.9875    0.9815  0.9935  0.9991  0.9993
+Wukong        0.9918    0.9845  0.9990  0.9996  0.9995
+VQDM          0.9900    0.9810  0.9990  0.9999  0.9999
+ADM           0.8892    0.9835  0.7950  0.9838  0.9843
+GLIDE         0.9680    0.9795  0.9565  0.9951  0.9957
+BigGAN        0.9712    0.9785  0.9640  0.9916  0.9940
+
+mean over generators: acc 0.9725 AUC 0.9961
+val-tuned threshold (Youden J on validation only) = 0.5511; overall acc at it = 0.9723

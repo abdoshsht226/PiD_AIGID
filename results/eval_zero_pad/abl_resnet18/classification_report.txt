@@ -1,0 +1,27 @@
+Checkpoint: experiments/abl_resnet18/checkpoints/best_model.pth
+Positive class: AI-GENERATED (1); negative: REAL (0); threshold 0.5 on P(AI)
+Test images: 32000 (real 16000, AI 16000) from the official GenImage test split
+
+class          precision    recall        f1   support
+REAL              0.8616    0.9699    0.9126     16000
+AI-GENERATED      0.9656    0.8442    0.9008     16000
+macro_avg         0.9136    0.9071    0.9067     32000
+weighted_avg      0.9136    0.9071    0.9067     32000
+
+accuracy 0.9071 | balanced acc 0.9071 | ROC-AUC 0.9429 | PR-AUC 0.9573
+specificity 0.9699 | sensitivity 0.8442 | FPR 0.0301 | FNR 0.1558
+confusion [[TN FP],[FN TP]] = [[15519 481],[2493 13507]]
+
+Per generator (threshold 0.5):
+generator        acc  real acc  AI acc     AUC      AP
+SDv1.4        0.9832    0.9665  1.0000  0.9998  0.9998
+SDv1.5        0.9878    0.9775  0.9980  0.9997  0.9997
+Midjourney    0.9740    0.9705  0.9775  0.9963  0.9971
+Wukong        0.9822    0.9685  0.9960  0.9993  0.9993
+VQDM          0.9785    0.9635  0.9935  0.9990  0.9991
+ADM           0.9210    0.9735  0.8685  0.9738  0.9792
+GLIDE         0.9430    0.9660  0.9200  0.9874  0.9891
+BigGAN        0.4868    0.9735  0.0000  0.6039  0.4996
+
+mean over generators: acc 0.9071 AUC 0.9449
+val-tuned threshold (Youden J on validation only) = 0.4825; overall acc at it = 0.9067

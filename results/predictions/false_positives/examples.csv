@@ -1,0 +1,9 @@
+file,row,generator,label,p_fake,pred
+data-00000-of-00008.arrow,1124,wukong,0,0.999286,1
+data-00000-of-00010.arrow,2693,stable_diffusion_v_1_5,0,0.998559,1
+data-00000-of-00008.arrow,367,wukong,0,0.996322,1
+data-00000-of-00002.arrow,1909,BigGAN,0,0.994605,1
+data-00000-of-00003.arrow,3112,ADM,0,0.992123,1
+data-00000-of-00008.arrow,3387,stable_diffusion_v_1_4,0,0.991204,1
+data-00000-of-00008.arrow,2648,stable_diffusion_v_1_4,0,0.990025,1
+data-00000-of-00019.arrow,890,Midjourney,0,0.989491,1
