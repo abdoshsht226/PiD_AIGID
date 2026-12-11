@@ -60,8 +60,13 @@ checkpoints every 250 steps and every epoch.
 
 Trained on an **NVIDIA RTX 3050 6 GB Laptop GPU** (PyTorch 2.11 + CUDA 12.8): 12 epochs, then
 3 more resumed epochs that did not improve validation loss (early stop). Best = epoch 12.
-Google Colab could not be used (no Colab integration was available); the notebooks in
-`notebooks/` reproduce the same run on Colab.
+
+**Full-data continuation on Google Colab (final model).** The epoch-12 model was then trained
+for 8 more epochs on **~172k SD v1.4 images** (100 train files instead of 16) on a Colab
+**NVIDIA L4**: AdamW lr 5e-5, 300-step warm-up + cosine decay, batch 64, same augmentation and
+validation set, ~45-50 min per epoch, resumed twice after Colab disconnects. Validation loss
+fell every epoch from 0.2055 to **0.1677** (val accuracy 0.904 -> 0.924, val ROC-AUC 0.973 ->
+0.983); best = epoch 8. Logs: `experiments/colab_full/`.
 
 ### Checkpoint restoration
 
@@ -78,14 +83,19 @@ states.
 |---|---|---|---|---|---|---|---|---|---|
 | original checkpoint 81 | 0.991 | 0.999 | 0.983 | 0.991 | 0.999 | 0.501 | 0.503 | 0.558 | 0.588 |
 | fine-tuned, no JPEG augmentation | **0.998** | 1.000 | 0.996 | 0.998 | 1.000 | 0.500 | 0.500 | 0.551 | 0.564 |
-| **improved (fine-tuned + JPEG aug.)** | 0.973 | 0.981 | 0.963 | 0.972 | 0.996 | **0.702** | **0.656** | **0.797** | **0.863** |
+| improved (fine-tuned + JPEG aug., 28k images) | 0.973 | 0.981 | 0.963 | 0.972 | 0.996 | 0.702 | 0.656 | 0.797 | 0.863 |
+| **final: improved + full-data Colab training (172k images)** | 0.981 | 0.988 | 0.974 | 0.981 | 0.997 | **0.713** | **0.664** | **0.830** | **0.881** |
 
 The two models trained without JPEG augmentation score highest on the clean test set because
 they detect the file format: re-save the AI images as JPEG (quality 95) and they call
 **every one** of them real (AI recall 0.3 % / 0.0 %). The improved model gives up 1.9 points of clean accuracy against checkpoint 81 (2.6 against the no-augmentation model)
 and is the only one that still works after JPEG compression, resizing and blur.
-It is the model used by the app. Per generator (improved model): SD v1.4 98.9 %, SD v1.5 99.4 %,
-Midjourney 98.8 %, Wukong 99.2 %, VQDM 99.0 %, ADM 88.9 %, GLIDE 96.8 %, BigGAN 97.1 %.
+Training it on 6x more data (final model) adds 0.9 points of clean accuracy and improves every
+robustness condition. Per generator, 28k -> 172k model: SD v1.4 98.9 -> 99.3 %, SD v1.5
+99.4 -> 99.4 %, Midjourney 98.8 -> 98.8 %, Wukong 99.2 -> 99.3 %, VQDM 99.0 -> 99.3 %,
+**ADM 88.9 -> 96.4 %** (recall on ADM fakes 79.5 -> 93.8 %), GLIDE 96.8 -> 95.9 %,
+BigGAN 97.1 -> 96.5 %. The final model is the one used by the app. Its figures, Grad-CAM
+maps and example galleries are in `results/colab_full/`; metrics in `results/eval/colab_full/`.
 
 All experiments (`results/metrics/experiment_comparison.csv`, `cross_generator_results.csv`):
 original vs improved, no-JPEG-augmentation, ImageNet instead of checkpoint-81 initialisation,
@@ -112,9 +122,12 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 ```
 
-Model weights are attached to the GitHub release
+Final model weights are attached to the GitHub release
+[`v2.1`](https://github.com/abdoshsht226/PiD_AIGID/releases/tag/v2.1):
+save `pid_resnet50_colab_full_best_epoch8.pth` as `results/checkpoints/best_model.pth` (used by
+the app). The earlier 28k-image model is in release
 [`v2.0-dl-improvements`](https://github.com/abdoshsht226/PiD_AIGID/releases/tag/v2.0-dl-improvements):
-save `pid_resnet50_best_epoch12.pth` as `results/checkpoints/best_model.pth` (used by the app),
+to use it instead, save `pid_resnet50_best_epoch12.pth` as `results/checkpoints/best_model.pth` (used by the app),
 `pid_resnet50_final_epoch15.pth` as `final_model.pth`, and
 `latest_checkpoint_epoch15_resumable.pth` (optimizer, scheduler, scaler, RNG) as
 `latest_checkpoint.pth` to resume training.
@@ -168,7 +181,7 @@ configs/    training_config.yaml, model_config.yaml, data_plan.json
 scripts/    plan_downloads.py, download_data.py, dataset_stats.py, run_experiments.sh, summarize.py
 experiments/<run>/   config_used.yaml, training.log, training_history.csv/json (weights not in git)
 results/    eval/ (per-model metrics, predictions, robustness), eval_zero_pad/, metrics/,
-            visualizations/, predictions/
+            visualizations/, predictions/ (28k model), colab_full/ (final model's figures)
 logs/       training.log, training_history.csv/json of the final model
 reports/    audit, training, evaluation, technical and final reports
 legacy/     the original implementation, unchanged
@@ -177,15 +190,16 @@ notebooks/  Colab notebooks
 
 ## 11. Limitations
 
-* Trained on 28k SD v1.4 images (bandwidth limit), not on the full 324k.
-* Robustness is improved but still limited: under JPEG q75 the improved model reaches 65.6 %.
-* ADM is the weakest generator (88.9 %), 80 % recall on ADM fakes.
-* On a handful of the user's own phone photos (`images/`) the improved model returns
-  P(AI) between 0.50 and 0.93, i.e. false positives; camera-phone JPEG processing differs from
-  the ImageNet photos of GenImage. Treat app outputs on personal photos with care.
+* Trained on 172k of the ~324k SD v1.4 training images, and on one generator only.
+* Robustness is improved but still limited: under JPEG q75 the final model reaches 66.4 %, and
+  strong blur (sigma 2) or JPEG q50 bring it close to chance.
+* ADM, GLIDE and BigGAN remain the hardest generators (95.9-96.5 %).
+* On the user's own photos (`images/`) the final model gets 3 / 6 real photos and 9 / 11 AI
+  images right (28k model: 1 / 6 and 10 / 11); it misses a Gemini and a ChatGPT image and
+  calls three phone photos AI (P(AI) 0.79-0.85). Camera-phone JPEG processing differs from the
+  ImageNet photos of GenImage. Treat app outputs on personal photos with care.
 * No independent second dataset was available locally, so cross-dataset evaluation is limited
   to the cross-generator tests and the small `images/` sanity set.
-* Training ran on a laptop GPU, not on Colab.
 
 ## 12. Future work
 

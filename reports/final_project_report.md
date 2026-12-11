@@ -22,7 +22,7 @@ limitation; **not done** = not executed.
 
 | Item | Value |
 |---|---|
-| Colab connection | **not done**: no Colab MCP server or connector was installed or available in the connector registry; no other authorised remote-execution route existed. As instructed, the local GPU was used instead, never the CPU (`require_cuda: true`). Colab notebooks are provided for reproduction. |
+| Colab connection | **done (second stage)**: the first 15 epochs ran on the local GPU because no Colab integration was available at the time; the full-data continuation (section L) then ran on Google Colab Pro (NVIDIA L4) with `notebooks/training_colab.ipynb` and was evaluated with `notebooks/evaluation_colab.ipynb`. |
 | GPU | NVIDIA GeForce RTX 3050 6GB Laptop GPU (verified with `nvidia-smi` and `torch.cuda.get_device_name`) |
 | VRAM | 6.0 GiB (peak allocated by training: 2.1 GiB) |
 | CUDA | 12.8 (PyTorch wheel), driver 621.47 |
@@ -149,16 +149,16 @@ three files and for the stripped release weights).
 
 ## J. Remaining limitations / not completed
 
-1. **Colab training was not possible** (no integration); everything ran on the local laptop GPU.
-2. Only 28k of the 324k SD v1.4 training images and 4k of 12-16k test images per generator were
-   used (download speed ~2-3 MB/s).
+1. The first stage ran on the local laptop GPU; only the full-data continuation ran on Colab.
+2. The final model saw 172k of the ~324k SD v1.4 training images (one generator); the test set
+   uses 4k of 12-16k test images per generator.
 3. Single training seed per configuration; ablations ran 3-5 epochs instead of 12.
 4. No independent cross-dataset benchmark; the in-the-wild check has 17 images and shows false
    positives on phone photos.
 5. Robustness remains limited under strong JPEG (q50: 56 %) and strong blur (sigma 2: 54 %).
 6. The padding fix was chosen after inspecting test-set Grad-CAM maps (documented as post-hoc).
-7. The Colab notebooks were written but not executed on Colab.
-8. The ADM generator remains the weakest (88.9 %).
+7. ADM, GLIDE and BigGAN remain the hardest generators (95.9-96.5 % for the final model).
+8. Under JPEG compression the final model still misses most AI images (q75: 46 % AI recall).
 
 ## K. Final assessment
 
@@ -172,3 +172,17 @@ less accurate on clean data but substantially more robust. It is **not** a produ
 detector: it was trained on one generator with limited data, and it misclassifies many
 phone-camera photos. A submission should present it that way and cite GenImage, the PiD
 paper and the "Fake or JPEG?" bias study.
+
+## L. Full-data training on Colab (done)
+
+* Continued from the epoch-12 model for 8 epochs on ~172k SD v1.4 images on a Colab L4
+  (training report, section 8). Validation loss 0.2055 -> 0.1677, accuracy 0.904 -> 0.924,
+  ROC-AUC 0.973 -> 0.983, improving every epoch.
+* Test set (32,000 images, evaluation report, section 10): accuracy **0.9725 -> 0.9811**,
+  F1 0.972 -> 0.981, ROC-AUC 0.9961 -> 0.9970; ADM 88.9 % -> 96.4 %; robustness better in
+  almost every condition (JPEG q95 0.702 -> 0.713, resize x0.5 0.798 -> 0.830, blur s1 0.863 -> 0.881).
+* Own photos: 3 / 6 real and 9 / 11 AI correct (28k model: 1 / 6 and 10 / 11).
+* The final model replaces the 28k model in the app; weights in GitHub release `v2.1`.
+* Conclusion: more data of the same generator helps clearly on held-out generators (mostly ADM)
+  and a little on robustness, but does not solve JPEG robustness or phone-photo false alarms;
+  those need training data with more diverse real photos and JPEG'd fakes.

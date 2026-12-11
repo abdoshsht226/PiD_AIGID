@@ -212,3 +212,54 @@ PiD residual, heat-map overlay; the CSV next to each gallery lists the images).
 Single training seed; a 4k-per-generator test subsample (not the full 6-8k); the real class of
 every GenImage subset is ImageNet, so "cross-generator" does not mean "cross-camera"; no
 independent dataset; JPEG robustness measured at fixed qualities on both classes at once.
+
+## 10. Final model: full-data Colab training (172k images)
+
+The model of the training report, section 8, evaluated on the same 32,000 official test images
+with `notebooks/evaluation_colab.ipynb` (Colab L4). The 28k-image model was re-evaluated in the
+same run; its numbers match section 2 to within 0.0001. Files: `results/eval/colab_full/`,
+figures and Grad-CAM in `results/colab_full/`.
+
+| Metric (threshold 0.5) | Final (172k) | Improved (28k) |
+|---|---|---|
+| Accuracy | **0.9811** | 0.9725 |
+| Precision (AI) | 0.9875 | 0.9814 |
+| Recall (AI) | 0.9744 | 0.9633 |
+| Specificity (real) | 0.9877 | 0.9818 |
+| F1 (AI) | 0.9809 | 0.9722 |
+| ROC-AUC | 0.9970 | 0.9961 |
+| PR-AUC | 0.9975 | 0.9967 |
+| FP / FN | 197 / 409 | 292 / 587 |
+
+| Generator | Acc final | AI recall final | Acc 28k | AI recall 28k |
+|---|---|---|---|---|
+| SD v1.4 | 0.993 | 0.999 | 0.989 | 1.000 |
+| SD v1.5 | 0.994 | 0.999 | 0.994 | 1.000 |
+| Midjourney | 0.988 | 0.990 | 0.988 | 0.994 |
+| Wukong | 0.993 | 0.999 | 0.992 | 0.999 |
+| VQDM | 0.993 | 1.000 | 0.990 | 0.999 |
+| ADM | **0.964** | **0.938** | 0.889 | 0.795 |
+| GLIDE | 0.959 | 0.930 | 0.968 | 0.957 |
+| BigGAN | 0.965 | 0.943 | 0.971 | 0.964 |
+
+More data mainly fixes ADM (+7.5 points); GLIDE and BigGAN lose 0.6-0.9 points, the other
+generators are unchanged or slightly better. Real-image specificity rises on every generator.
+
+Robustness (same 2,400-image protocol as section 5, accuracy):
+
+| Condition | Final (172k) | Improved (28k) |
+|---|---|---|
+| clean | 0.983 | 0.970 |
+| JPEG q95 / q90 / q75 / q50 | 0.713 / 0.693 / 0.664 / 0.580 | 0.702 / 0.683 / 0.656 / 0.561 |
+| resize x0.5 / x0.75 / x1.5 | 0.830 / 0.918 / 0.888 | 0.798 / 0.898 / 0.890 |
+| blur sigma 0.5 / 1 / 2 | 0.966 / 0.881 / 0.525 | 0.958 / 0.863 / 0.537 |
+| crop top-left / bottom-right | 0.976 / 0.979 | 0.964 / 0.968 |
+
+Every condition improves except resize x1.5 and blur sigma 2 (within ~1 point). JPEG
+compression of AI images is still the main weakness: at q75 only 46 % of the AI images are
+detected.
+
+**Own images** (`images/`, same 17 files as section 7): real 3 / 6 correct (28k model 1 / 6),
+AI 9 / 11 (28k model 10 / 11). The final model is less eager to call phone photos AI but now
+misses `chatgpt.png` (P(AI) 0.01) as well as the Gemini image. Still far too few images for a
+conclusion.

@@ -1,0 +1,48 @@
+run_name: colab_full
+output_dir: /content/drive/MyDrive/PiD_AIGID/experiments
+seed: 42
+require_cuda: true
+data:
+  plan: configs/data_plan_full.json
+  root: /content/hf
+  num_workers: 2
+  max_train_per_class: null
+  max_val_per_class: null
+  val_jpeg_mix: true
+model:
+  arch: resnet50
+  imagenet_pretrained: false
+  init_checkpoint: /content/weights/pid_resnet50_best_epoch12.pth
+  trainable: full
+augmentation:
+  hflip_p: 0.5
+  jpeg_p: 0.5
+  jpeg_quality:
+  - 65
+  - 100
+  blur_p: 0.1
+  blur_sigma:
+  - 0.1
+  - 1.0
+  random_crop: true
+optim:
+  name: adamw
+  lr: 5.0e-05
+  weight_decay: 0.05
+  warmup_steps: 300
+  min_lr_ratio: 0.01
+  label_smoothing: 0.0
+train:
+  epochs: 8
+  batch_size: 64
+  grad_accum_steps: 1
+  eval_batch_size: 128
+  amp: true
+  grad_clip: 1.0
+  log_every_steps: 100
+  save_every_steps: 300
+early_stopping:
+  monitor: val_loss
+  mode: min
+  patience: 3
+  min_delta: 0.0005
