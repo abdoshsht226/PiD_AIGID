@@ -1,0 +1,55 @@
+# Mixed-data continuation on Google Colab (see notebooks/training_mix_colab.ipynb).
+# Starts from release v2.1 (172k GenImage SD v1.4 images) and adds ~160k OpenFake images
+# (real LAION/Pexels photos + ~70 modern generators: GPT Image, Imagen 4, DALL-E 3, Midjourney 6,
+# Flux, SD 3.5, ...) and the user's own phone photos. GenImage validation/test files are unchanged;
+# OpenFake validation images are added to the validation set.
+run_name: colab_mix
+output_dir: /content/drive/MyDrive/PiD_AIGID/experiments   # persistent (Google Drive)
+seed: 42
+require_cuda: true
+
+data:
+  plan: configs/data_plan_mix.json   # written by scripts/prepare_extra_data.py
+  root: /content/hf                 # fast local Colab disk; re-downloaded after a runtime reset
+  num_workers: 2                    # overridden in the notebook with os.cpu_count()
+  max_train_per_class: null
+  max_val_per_class: null
+  val_jpeg_mix: true
+
+model:
+  arch: resnet50
+  imagenet_pretrained: false        # weights come from init_checkpoint
+  init_checkpoint: /content/weights/pid_resnet50_colab_full_best_epoch8.pth   # release v2.1
+  trainable: full
+
+augmentation:
+  hflip_p: 0.5
+  jpeg_p: 0.5
+  jpeg_quality: [65, 100]
+  blur_p: 0.1
+  blur_sigma: [0.1, 1.0]
+  random_crop: true
+
+optim:
+  name: adamw
+  lr: 5.0e-5                        # lower than the local run: the model is already fine-tuned
+  weight_decay: 0.05
+  warmup_steps: 500
+  min_lr_ratio: 0.01
+  label_smoothing: 0.0
+
+train:
+  epochs: 3
+  batch_size: 64                    # T4 16 GB / L4 24 GB / A100; ResNet-50 at 256 px with AMP
+  grad_accum_steps: 1
+  eval_batch_size: 128
+  amp: true
+  grad_clip: 1.0
+  log_every_steps: 100
+  save_every_steps: 300             # latest checkpoint on Drive at most 300 steps old
+
+early_stopping:
+  monitor: val_loss
+  mode: min
+  patience: 2
+  min_delta: 0.0005

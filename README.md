@@ -171,6 +171,15 @@ checkpoints, logs and history go to Google Drive (`MyDrive/PiD_AIGID/`) and a re
 same test split and compares it with the local model. The starting weights' validation loss is
 the reference for `best_model.pth`, so continued training never replaces it with a worse model.
 
+**Mixed-data training (next run).** `notebooks/training_mix_colab.ipynb` continues from v2.1 and
+adds ~160k images of [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake)
+(CC BY-NC 4.0; real LAION/Pexels photos and ~70 modern generators such as GPT Image, Imagen 4,
+DALL-E 3, Midjourney 6 and Flux) plus the user's own phone photos from
+`MyDrive/PiD_AIGID/my_phone_photos/` (30 % held out for testing). `scripts/prepare_extra_data.py`
+crops every image to at most 512x512 at an 8-aligned offset (no resizing) and stores the pixels
+losslessly; `src/evaluate_extra.py` reports results on OpenFake's test split (unseen generators),
+its Reddit in-the-wild set and the held-out phone photos. Config: `configs/training_config_mix.yaml`.
+
 ## 10. Repository layout
 
 ```

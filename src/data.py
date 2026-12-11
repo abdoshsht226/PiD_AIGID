@@ -52,7 +52,12 @@ def build_index(plan_path, data_root, role, max_per_class=None, seed=0, generato
             continue
         tbl = _open_table(path)
         labels = tbl.column("label").to_numpy()
-        if "/train/" in f["path"]:
+        if "source" in tbl.column_names:
+            # files made by scripts/prepare_extra_data.py: mixed classes, generator / photo source per row
+            gens = tbl.column("source").to_pylist()
+            for r, y in enumerate(labels):
+                rows.append((path, int(r), int(y), gens[r]))
+        elif "/train/" in f["path"] or f.get("cls") == "mixed":
             # train-leaf files are already shuffled (both classes in every file): keep every row
             for r, y in enumerate(labels):
                 rows.append((path, int(r), int(y), f["generator"]))
