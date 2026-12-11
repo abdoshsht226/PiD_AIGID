@@ -7,7 +7,7 @@ All numbers below come from `logs/training.log`, `logs/training_history.csv` and
 
 | Item | Value |
 |---|---|
-| Where | Local Windows 11 laptop. Google Colab could not be used: no Colab MCP server or connector was installed or available in the connector registry, so the documented fallback (local GPU) was used. No CPU training was done (`require_cuda: true` makes `train.py` refuse to run without CUDA). |
+| Where | Local Windows 11 laptop (sections 1-7). Google Colab was not available for this first stage, so the local GPU was used; the later full-data continuation ran on Colab (section 8). No CPU training was done (`require_cuda: true` makes `train.py` refuse to run without CUDA). |
 | GPU | NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6.0 GiB VRAM, driver 621.47 |
 | CPU / RAM | Intel i7-13700H (20 logical cores), 16 GB RAM, shared with another user job during training |
 | Software | Python 3.12.4, PyTorch 2.11.0+cu128 (CUDA 12.8), torchvision 0.26.0, cuDNN (bundled) |
@@ -131,3 +131,32 @@ clean test accuracy.
 | `logs/training.log`, `logs/training_history.csv/.json` | full log and per-epoch history (epochs 0-15) |
 
 The `.pth` files are not in git (size); they are attached to the GitHub release.
+
+## 8. Full-data continuation on Google Colab (final model)
+
+All numbers come from `experiments/colab_full/training.log` and `training_history.csv`.
+
+| Item | Value |
+|---|---|
+| Where | Google Colab Pro, **NVIDIA L4** (24 GB), run with `notebooks/training_colab.ipynb`; checkpoints, log and history written to Google Drive |
+| Start | `best_model.pth` of section 7 (epoch 12 of the local run) |
+| Data | ~172k SD v1.4 images: 100 of the 189 train files (`configs/data_plan_full.json`), ~6x the local run; same 3,403-image validation set |
+| Config | `configs/training_config_colab.yaml`: AdamW lr 5e-5, wd 0.05, 300-step warm-up + cosine to 1 %, batch 64, fp16 AMP, clip 1.0, same augmentation (flip, JPEG p 0.5 q 65-100, blur p 0.1), early stopping on val loss (patience 3) |
+| Epochs | 8 (all improved validation loss, so early stopping never triggered), ~45-50 min each; mean GPU utilisation ~30 %, i.e. limited by image decoding on the CPU cores |
+| Interruptions | Colab disconnected twice; both times training resumed from `latest_checkpoint.pth` on Drive (epoch 2 step 5,400 and epoch 4 step 10,800) |
+
+| Epoch | Train loss | Train acc | Val loss | Val acc | Val F1 | Val ROC-AUC |
+|---|---|---|---|---|---|---|
+| 0 (start, re-measured) | - | - | 0.2055 | 0.9036 | 0.9053 | 0.9735 |
+| 1 | 0.2277 | 0.8975 | 0.2072 | 0.9057 | 0.9040 | 0.9745 |
+| 2 | 0.2146 | 0.9045 | 0.2090 | 0.9057 | 0.9035 | 0.9746 |
+| 3 | 0.2041 | 0.9093 | 0.1791 | 0.9177 | 0.9194 | 0.9799 |
+| 4 | 0.1941 | 0.9147 | 0.1866 | 0.9160 | 0.9156 | 0.9794 |
+| 5 | 0.1867 | 0.9179 | 0.1772 | 0.9165 | 0.9183 | 0.9804 |
+| 6 | 0.1804 | 0.9202 | 0.1718 | 0.9224 | 0.9240 | 0.9817 |
+| 7 | 0.1774 | 0.9227 | 0.1696 | 0.9242 | 0.9253 | 0.9822 |
+| 8 | 0.1735 | 0.9248 | **0.1677** | **0.9242** | 0.9250 | **0.9826** |
+
+Best = epoch 8. `best_model.pth`, `final_model.pth` and `latest_checkpoint.pth` were reloaded
+and re-validated at the end (val acc 0.9242, AUC 0.9826, loss 0.1677). The weights are in the
+GitHub release `v2.1-colab-full`; this is now the model used by the app.

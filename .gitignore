@@ -20,3 +20,4 @@ results/eval/abl_*/val_predictions.csv
 .DS_Store
 results/eval_zero_pad/*/predictions.csv
 results/eval_zero_pad/*/val_predictions.csv
+colab_download/

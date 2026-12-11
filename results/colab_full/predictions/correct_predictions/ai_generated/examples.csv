@@ -1,0 +1,9 @@
+file,row,generator,label,p_fake,pred
+data-00014-of-00019.arrow,346,Midjourney,1,1.0,1
+data-00008-of-00010.arrow,662,stable_diffusion_v_1_5,1,0.999575,1
+data-00002-of-00003.arrow,2980,VQDM,1,0.999999,1
+data-00005-of-00008.arrow,1010,wukong,1,0.964119,1
+data-00002-of-00003.arrow,2976,glide,1,0.995993,1
+data-00006-of-00008.arrow,447,stable_diffusion_v_1_4,1,1.0,1
+data-00002-of-00003.arrow,3778,ADM,1,0.994456,1
+data-00001-of-00002.arrow,7631,BigGAN,1,0.737584,1
