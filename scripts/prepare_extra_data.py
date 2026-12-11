@@ -162,22 +162,55 @@ def _open_phone(path):
     return to_rgb8(img)
 
 
+def dhash(img, n=8):
+    """64-bit difference hash of the (orientation-corrected) image: robust to re-saving,
+    recompression and resizing, so copies of the same photo get (almost) the same hash."""
+    g = ImageOps.exif_transpose(img).convert("L").resize((n + 1, n), Image.BILINEAR)
+    a = np.asarray(g, dtype=np.int16)
+    return int("".join("1" if v else "0" for v in (a[:, 1:] > a[:, :-1]).flatten()), 2)
+
+
+def find_duplicates(files, phone_dir, max_dist=6):
+    """Keep one copy per photo: drops byte-identical files and near-identical ones
+    (difference hash within ``max_dist`` bits, e.g. the same photo saved or sent twice).
+    Returns (kept [(path, content_hash)], dropped [(name, name_of_kept_copy)], unreadable)."""
+    kept, dropped, bad, seen_sha = [], [], 0, {}
+    for p in files:
+        name = os.path.relpath(p, phone_dir)
+        data = open(p, "rb").read()
+        sha = hashlib.sha256(data).hexdigest()
+        if sha in seen_sha:
+            dropped.append((name, seen_sha[sha])); continue
+        try:
+            img = _open_phone(p)
+        except Exception as e:
+            bad += 1; print(f"[phone] cannot read {name}: {e}"); continue
+        h = dhash(img)
+        twin = next((k for k in kept if bin(k[2] ^ h).count("1") <= max_dist), None)
+        if twin:
+            dropped.append((name, os.path.relpath(twin[0], phone_dir))); continue
+        seen_sha[sha] = name
+        kept.append((p, sha, h))
+    return [(p, sha) for p, sha, _ in kept], dropped, bad
+
+
 def convert_phone(phone_dir, out_dir, size, test_frac, crops_per_photo):
-    """Train: several 8-aligned crops per photo. Test: one centre-ish crop per photo.
-    The split is fixed by a hash of the file name, so it never changes between runs."""
+    """Train: several 8-aligned crops per photo. Test: one crop per photo.
+    Duplicates are removed first, so no photo can end up in both train and test. The split is
+    fixed by a hash of the photo's content, so it never changes between runs."""
     files = sorted(os.path.join(r, f) for r, _, fs in os.walk(phone_dir) for f in fs
                    if f.lower().endswith(PHONE_EXT))
     if not files:
         print(f"[phone] no photos found in {phone_dir}")
         return None, None
-    train, test, bad = [], [], 0
-    for p in files:
+    kept, dropped, bad = find_duplicates(files, phone_dir)
+    for name, twin in dropped:
+        print(f"[phone] duplicate skipped: {name} (same photo as {twin})")
+    train, test = [], []
+    for p, sha in kept:
         name = os.path.relpath(p, phone_dir)
-        h = int(hashlib.sha1(name.encode()).hexdigest()[:8], 16)
-        try:
-            img = _open_phone(p)
-        except Exception as e:
-            bad += 1; print(f"[phone] cannot read {name}: {e}"); continue
+        h = int(sha[:8], 16)
+        img = _open_phone(p)
         rng = random.Random(h)
         if (h % 1000) / 1000 < test_frac:
             test.append((png_bytes(crop_aligned(img, size, rng)), 0, "my_phone", name))
@@ -190,8 +223,8 @@ def convert_phone(phone_dir, out_dir, size, test_frac, crops_per_photo):
         tr = os.path.join(out_dir, "phone_train.arrow"); write_arrow(tr, train)
     if test:
         te = os.path.join(out_dir, "phone_test.arrow"); write_arrow(te, test)
-    print(f"[phone] {len(files)} photos: {len(files) - bad - len(test)} train ({len(train)} crops), "
-          f"{len(test)} test, {bad} unreadable")
+    print(f"[phone] {len(files)} files: {len(dropped)} duplicates removed, {bad} unreadable, "
+          f"{len(kept) - len(test)} photos for training ({len(train)} crops), {len(test)} held out for testing")
     return tr, te
 
 
