@@ -88,6 +88,9 @@ class AugConfig:
     blur_p: float = 0.0
     blur_sigma: tuple = (0.1, 1.0)
     random_crop: bool = True
+    resize_p: float = 0.0        # probability of rescaling (bicubic) before compression, like a re-upload
+    resize_scale: tuple = (0.5, 1.5)
+    jpeg2_p: float = 0.0         # probability of a second JPEG pass (e.g. re-shared on social media)
 
 
 @dataclass
@@ -141,10 +144,22 @@ class ArrowResidualDataset:
 
     def _augment(self, img):
         a = self.aug
-        if a.jpeg_p and random.random() < a.jpeg_p:
+        if a.resize_p and random.random() < a.resize_p:
+            # order follows a real pipeline: resize, (blur), compress, maybe compress again
+            s = random.uniform(*a.resize_scale)
+            w, h = img.size
+            img = img.resize((max(64, round(w * s)), max(64, round(h * s))), Image.BICUBIC)
+            if a.blur_p and random.random() < a.blur_p:
+                img = img.filter(ImageFilter.GaussianBlur(random.uniform(*a.blur_sigma)))
+            if a.jpeg_p and random.random() < a.jpeg_p:
+                img = jpeg(img, random.randint(*a.jpeg_quality))
+        else:
+            if a.jpeg_p and random.random() < a.jpeg_p:
+                img = jpeg(img, random.randint(*a.jpeg_quality))
+            if a.blur_p and random.random() < a.blur_p:
+                img = img.filter(ImageFilter.GaussianBlur(random.uniform(*a.blur_sigma)))
+        if a.jpeg2_p and random.random() < a.jpeg2_p:
             img = jpeg(img, random.randint(*a.jpeg_quality))
-        if a.blur_p and random.random() < a.blur_p:
-            img = img.filter(ImageFilter.GaussianBlur(random.uniform(*a.blur_sigma)))
         if a.hflip_p and random.random() < a.hflip_p:
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
         return img

@@ -201,6 +201,14 @@ plan: `configs/data_plan_mix.json`. Phone photos are de-duplicated (file hash an
 before the train/test split. The v2.2 run used 332,314 training images (167,010 real, 165,304 AI)
 and 3 epochs of ~20 min on an L4; validation loss fell every epoch (0.565 -> 0.283).
 
+**Next run (from v2.2).** `notebooks/training_mix2_colab.ipynb` (`configs/training_config_mix2.yaml`)
+trains up to 7 epochs with stronger augmentation (JPEG quality 30-100, a second JPEG pass,
+resizing 0.5-1.5x before compression, blur) and adds the 11 OpenFake test files that are not
+scored, oversampling the generators v2.2 missed (Recraft, Seedream, GPT Image 2, Sora, Nano
+Banana Pro). The scored test images are the same as for v2.2, but for those generators the test
+then measures new images of a seen generator. OpenFake's `supplement_t2i` (generators released
+after v2.0, none in training) is added as an unseen-generator test (`test_supplement`).
+
 ## 10. Repository layout
 
 ```

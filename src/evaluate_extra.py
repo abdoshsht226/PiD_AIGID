@@ -5,6 +5,7 @@ Roles (written by scripts/prepare_extra_data.py):
                  ImageNet and DOCCI (also not in its train split)
   test_reddit    OpenFake in-the-wild set: AI images and photos posted on Reddit
   test_phone     held-out phone photos of the user (all REAL)
+  test_supplement  OpenFake supplement_t2i (v2.1): generators released after OpenFake v2.0, AI only
 
 Outputs in <out>/<name>/: extra_metrics.json, extra_report.txt, extra_predictions_<role>.csv.
 
@@ -24,7 +25,7 @@ from evaluate import predict, subsample, write_preds  # noqa: E402
 from metrics import binary_metrics  # noqa: E402
 from model import load_model  # noqa: E402
 
-ROLES = ["test_openfake", "test_reddit", "test_phone"]
+ROLES = ["test_openfake", "test_reddit", "test_phone", "test_supplement"]
 
 
 def summary(y, p):

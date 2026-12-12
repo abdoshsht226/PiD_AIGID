@@ -80,7 +80,7 @@ def write_arrow(path, records):
 # ----------------------------------------------------------------------------- OpenFake
 def _convert_rowgroup(args):
     """Worker: decode one parquet row group, crop, re-encode. Returns records and skip count."""
-    parquet_path, rg, size, prefix = args
+    parquet_path, rg, size, prefix, focus, focus_crops = args
     t = pq.ParquetFile(parquet_path).read_row_group(rg, columns=["image", "label", "model", "row_id"])
     out, bad = [], 0
     for cell, lab, model, rid in zip(t.column("image").to_pylist(), t.column("label").to_pylist(),
@@ -91,16 +91,18 @@ def _convert_rowgroup(args):
             img.load()
             img = to_rgb8(img)
             rng = random.Random(int(hashlib.sha1(str(rid).encode()).hexdigest()[:8], 16))
-            out.append((png_bytes(crop_aligned(img, size, rng)), 0 if lab == "real" else 1,
-                        f"{prefix}{model}", str(rid)))
+            # generators the model keeps missing get several different crops (oversampling)
+            for k in range(focus_crops if model in focus else 1):
+                out.append((png_bytes(crop_aligned(img, size, rng)), 0 if lab == "real" else 1,
+                            f"{prefix}{model}", f"{rid}#{k}" if k else str(rid)))
         except Exception:
             bad += 1
     return out, bad
 
 
-def list_files(prefix):
+def list_files(prefix, revision=REVISION):
     from huggingface_hub import HfApi
-    files = HfApi().list_repo_files(REPO, repo_type="dataset", revision=REVISION)
+    files = HfApi().list_repo_files(REPO, repo_type="dataset", revision=revision)
     return sorted(f for f in files if f.startswith(prefix) and f.endswith(".parquet"))
 
 
@@ -111,7 +113,8 @@ def spread(files, n):
     return [files[int(i * step)] for i in range(n)]
 
 
-def convert_openfake(files, out_dir, tmp_dir, size, workers, prefix, cache=None):
+def convert_openfake(files, out_dir, tmp_dir, size, workers, prefix, cache=None, revision=REVISION,
+                     focus=(), focus_crops=1):
     """cache: optional folder (e.g. on Google Drive) that keeps converted shards across runtime resets."""
     from huggingface_hub import hf_hub_download
     done = []
@@ -126,7 +129,7 @@ def convert_openfake(files, out_dir, tmp_dir, size, workers, prefix, cache=None)
         t0 = time.time()
         for attempt in range(5):
             try:
-                local = hf_hub_download(REPO, f, repo_type="dataset", revision=REVISION, local_dir=tmp_dir)
+                local = hf_hub_download(REPO, f, repo_type="dataset", revision=revision, local_dir=tmp_dir)
                 break
             except Exception as e:
                 print(f"  download retry {attempt}: {e}", flush=True); time.sleep(20)
@@ -136,7 +139,7 @@ def convert_openfake(files, out_dir, tmp_dir, size, workers, prefix, cache=None)
         n_rg = pq.ParquetFile(local).num_row_groups
         records, bad = [], 0
         with ProcessPoolExecutor(workers) as ex:
-            for recs, b in ex.map(_convert_rowgroup, [(local, i, size, prefix) for i in range(n_rg)]):
+            for recs, b in ex.map(_convert_rowgroup, [(local, i, size, prefix, set(focus), focus_crops) for i in range(n_rg)]):
                 records += recs; bad += b
         write_arrow(dst, records)
         os.remove(local)
@@ -244,6 +247,14 @@ def main():
     ap.add_argument("--openfake-val", type=int, default=1)
     ap.add_argument("--openfake-test", type=int, default=2)
     ap.add_argument("--reddit-test", type=int, default=1)
+    ap.add_argument("--openfake-test-train", type=int, default=0,
+                    help="train also on this many OpenFake *test* shards that are not used for test_openfake "
+                         "(their generators are then no longer unseen; the scored test images stay separate)")
+    ap.add_argument("--focus-models", default="", help="comma list of OpenFake model names to oversample")
+    ap.add_argument("--focus-crops", type=int, default=3, help="crops per image of a focus model")
+    ap.add_argument("--supplement-test", type=int, default=-1,
+                    help="files of OpenFake supplement_t2i (revision v2.1, generators newer than v2.0) "
+                         "as an unseen-generator test set; -1 = none, 0 = all")
     ap.add_argument("--phone-dir", default=None)
     ap.add_argument("--phone-test-frac", type=float, default=0.3)
     ap.add_argument("--phone-crops", type=int, default=6, help="crops per training photo")
@@ -257,19 +268,29 @@ def main():
         os.makedirs(a.cache, exist_ok=True)
     plan = json.load(open(a.base_plan))
     plan = {"train": plan["train"], "val": plan["val"], "test": plan["test"],
-            "test_openfake": [], "test_reddit": [], "test_phone": []}
+            "test_openfake": [], "test_reddit": [], "test_phone": [], "test_supplement": []}
 
-    jobs = [("train", spread(list_files("core/train-"), a.openfake_train), ""),
-            ("val", spread(list_files("core/validation-"), a.openfake_val), ""),
-            ("test_openfake", spread(list_files("core/test-"), a.openfake_test), ""),
-            ("test_reddit", spread(list_files("reddit/test-"), a.reddit_test), "reddit:")]
-    for role, files, prefix in jobs:
+    focus = [m.strip() for m in a.focus_models.split(",") if m.strip()]
+    test_all = list_files("core/test-")
+    test_eval = spread(test_all, a.openfake_test)           # same files as before -> comparable results
+    test_rest = spread([f for f in test_all if f not in test_eval], a.openfake_test_train) if a.openfake_test_train else []
+    jobs = [("train", spread(list_files("core/train-"), a.openfake_train), "", REVISION, ()),
+            ("train", test_rest, "", REVISION, focus),
+            ("val", spread(list_files("core/validation-"), a.openfake_val), "", REVISION, ()),
+            ("test_openfake", test_eval, "", REVISION, ()),
+            ("test_reddit", spread(list_files("reddit/test-"), a.reddit_test), "reddit:", REVISION, ())]
+    if a.supplement_test >= 0:
+        jobs.append(("test_supplement", spread(list_files("supplement/t2i/", "v2.1"), a.supplement_test), "new:", "v2.1", ()))
+    for role, files, prefix, rev, foc in jobs:
+        if not files:
+            continue
         if a.only_phone:
             paths = [os.path.join(ex_dir, f.replace("/", "_").replace(".parquet", "") + ".arrow") for f in files]
             paths = [p for p in paths if os.path.exists(p)]
         else:
             print(f"== OpenFake {role}: {len(files)} shards", flush=True)
-            paths = convert_openfake(files, ex_dir, a.tmp, a.crop, a.workers, prefix, a.cache)
+            paths = convert_openfake(files, ex_dir, a.tmp, a.crop, a.workers, prefix, a.cache, rev, foc,
+                                     a.focus_crops if foc else 1)
         plan[role] += [entry(p, a.out, "openfake") for p in paths]
 
     if a.phone_dir:
