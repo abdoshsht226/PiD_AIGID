@@ -263,3 +263,34 @@ detected.
 AI 9 / 11 (28k model 10 / 11). The final model is less eager to call phone photos AI but now
 misses `chatgpt.png` (P(AI) 0.01) as well as the Gemini image. Still far too few images for a
 conclusion.
+
+## 11. v2.2: mixed-data model (GenImage + OpenFake + phone photos)
+
+Trained from v2.1 for 3 epochs on 332,314 images (training report, section 9); evaluated with
+`notebooks/training_mix_colab.ipynb`. GenImage numbers use the same 32,000 test images as above;
+the other sets come from OpenFake (CC BY-NC 4.0, revision v2.0) and the user's photos.
+
+| Test set | v2.1 | v2.2 |
+|---|---|---|
+| GenImage accuracy / ROC-AUC | 0.9811 / 0.9970 | **0.9815 / 0.9983** |
+| GenImage precision / recall (AI) | 0.9875 / 0.9744 | 0.9801 / **0.9829** |
+| OpenFake test (12,248; 21 unseen generators; ImageNet + DOCCI reals) accuracy / AUC | 0.661 / 0.784 | **0.832 / 0.920** |
+| OpenFake Reddit in-the-wild (4,436) accuracy / AUC | 0.486 / 0.524 | **0.688 / 0.801** |
+| Held-out phone photos (24, all real) | 11 / 24 | **19 / 24** |
+
+Robustness on GenImage (2,400 images): JPEG q95 0.713 -> 0.729, q75 0.664 -> 0.656,
+resize x0.5 0.830 -> 0.841, blur sigma 1 0.881 -> 0.876: essentially unchanged.
+
+OpenFake test per source (accuracy, v2.1 -> v2.2): ImageNet reals 0.980 -> 0.973,
+DOCCI reals 0.456 -> 0.712, Z-Image-Turbo 0.715 -> 0.915, Flux.2-klein 0.243 -> 0.576,
+Illustrious 0.537 -> 0.916, GPT Image 1.5 0.711 -> 0.779, Midjourney 7 0.995 -> 1.000,
+Veo 3 0.565 -> 0.850, Sora 2 0.376 -> 0.588, GPT Image 2 0.375 -> 0.556,
+Seedream 5 0.265 -> 0.353, Nano Banana Pro 0.431 -> 0.745, Recraft v3 0.000 -> 0.000
+(full table: `results/eval/colab_mix/extra_report.txt`, `results/eval/v2.1_on_mix_tests/extra_report.txt`).
+
+Own `images/` folder (section 7): unchanged at 3 / 6 real and 9 / 11 AI correct; the ChatGPT
+and Gemini images now get P(AI) 0.43 and 0.49 instead of 0.01 and 0.08.
+
+Conclusion: adding modern generators and other real-photo sources generalises much better to
+unseen generators and in-the-wild images without losing anything on GenImage. JPEG robustness
+did not change, and a few generators (Recraft v3, Seedream) remain undetected.

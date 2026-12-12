@@ -1,0 +1,226 @@
+{
+ "checkpoint": "/content/drive/MyDrive/PiD_AIGID/experiments/colab_mix/checkpoints/best_model.pth",
+ "checkpoint_epoch": 3,
+ "test_openfake": {
+  "overall": {
+   "n": 12248,
+   "n_real": 5285,
+   "n_fake": 6963,
+   "accuracy": 0.8317276290006531,
+   "real_acc": 0.8599810785241249,
+   "ai_acc": 0.8102829240269999,
+   "precision": 0.8840488874960827,
+   "recall": 0.8102829240269999,
+   "f1": 0.8455601348819782,
+   "roc_auc": 0.9196686744409666,
+   "pr_auc": 0.9442154128384362,
+   "balanced_accuracy": 0.8351320012755623
+  },
+  "per_source": {
+   "aurora-20-1-25": {
+    "n": 34,
+    "n_real": 0,
+    "n_fake": 34,
+    "accuracy": 0.8823529411764706,
+    "ai_acc": 0.8823529411764706
+   },
+   "docci": {
+    "n": 2285,
+    "n_real": 2285,
+    "n_fake": 0,
+    "accuracy": 0.711597374179431,
+    "real_acc": 0.711597374179431
+   },
+   "ernie-image": {
+    "n": 60,
+    "n_real": 0,
+    "n_fake": 60,
+    "accuracy": 0.9333333333333333,
+    "ai_acc": 0.9333333333333333
+   },
+   "ernie-image-turbo": {
+    "n": 109,
+    "n_real": 0,
+    "n_fake": 109,
+    "accuracy": 0.8990825688073395,
+    "ai_acc": 0.8990825688073395
+   },
+   "flux.2-klein-9b": {
+    "n": 1267,
+    "n_real": 0,
+    "n_fake": 1267,
+    "accuracy": 0.5761641673243884,
+    "ai_acc": 0.5761641673243884
+   },
+   "frames-23-1-25": {
+    "n": 39,
+    "n_real": 0,
+    "n_fake": 39,
+    "accuracy": 0.9743589743589743,
+    "ai_acc": 0.9743589743589743
+   },
+   "gpt-image-1.5": {
+    "n": 828,
+    "n_real": 0,
+    "n_fake": 828,
+    "accuracy": 0.7789855072463768,
+    "ai_acc": 0.7789855072463768
+   },
+   "gpt-image-2": {
+    "n": 72,
+    "n_real": 0,
+    "n_fake": 72,
+    "accuracy": 0.5555555555555556,
+    "ai_acc": 0.5555555555555556
+   },
+   "halfmoon-4-4-25": {
+    "n": 32,
+    "n_real": 0,
+    "n_fake": 32,
+    "accuracy": 1.0,
+    "ai_acc": 1.0
+   },
+   "ideogram-2.0": {
+    "n": 38,
+    "n_real": 0,
+    "n_fake": 38,
+    "accuracy": 1.0,
+    "ai_acc": 1.0
+   },
+   "illustrious": {
+    "n": 972,
+    "n_real": 0,
+    "n_fake": 972,
+    "accuracy": 0.9156378600823045,
+    "ai_acc": 0.9156378600823045
+   },
+   "imagenet": {
+    "n": 3000,
+    "n_real": 3000,
+    "n_fake": 0,
+    "accuracy": 0.973,
+    "real_acc": 0.973
+   },
+   "lumina-17-2-25": {
+    "n": 74,
+    "n_real": 0,
+    "n_fake": 74,
+    "accuracy": 1.0,
+    "ai_acc": 1.0
+   },
+   "midjourney-7": {
+    "n": 574,
+    "n_real": 0,
+    "n_fake": 574,
+    "accuracy": 1.0,
+    "ai_acc": 1.0
+   },
+   "nano-banana-pro": {
+    "n": 51,
+    "n_real": 0,
+    "n_fake": 51,
+    "accuracy": 0.7450980392156863,
+    "ai_acc": 0.7450980392156863
+   },
+   "recraft-v2": {
+    "n": 37,
+    "n_real": 0,
+    "n_fake": 37,
+    "accuracy": 0.9459459459459459,
+    "ai_acc": 0.9459459459459459
+   },
+   "recraft-v3": {
+    "n": 137,
+    "n_real": 0,
+    "n_fake": 137,
+    "accuracy": 0.0,
+    "ai_acc": 0.0
+   },
+   "seedream-v5.0": {
+    "n": 68,
+    "n_real": 0,
+    "n_fake": 68,
+    "accuracy": 0.35294117647058826,
+    "ai_acc": 0.35294117647058826
+   },
+   "sora-2": {
+    "n": 85,
+    "n_real": 0,
+    "n_fake": 85,
+    "accuracy": 0.5882352941176471,
+    "ai_acc": 0.5882352941176471
+   },
+   "veo-3": {
+    "n": 347,
+    "n_real": 0,
+    "n_fake": 347,
+    "accuracy": 0.8501440922190202,
+    "ai_acc": 0.8501440922190202
+   },
+   "wan-video-2.5": {
+    "n": 184,
+    "n_real": 0,
+    "n_fake": 184,
+    "accuracy": 0.907608695652174,
+    "ai_acc": 0.907608695652174
+   },
+   "z-image-turbo": {
+    "n": 1955,
+    "n_real": 0,
+    "n_fake": 1955,
+    "accuracy": 0.9145780051150895,
+    "ai_acc": 0.9145780051150895
+   }
+  }
+ },
+ "test_reddit": {
+  "overall": {
+   "n": 4436,
+   "n_real": 1436,
+   "n_fake": 3000,
+   "accuracy": 0.6880072137060415,
+   "real_acc": 0.8196378830083565,
+   "ai_acc": 0.625,
+   "precision": 0.8786316776007498,
+   "recall": 0.625,
+   "f1": 0.7304246201791975,
+   "roc_auc": 0.8005836815227483,
+   "pr_auc": 0.8811924517251125,
+   "balanced_accuracy": 0.7223189415041782
+  },
+  "per_source": {
+   "reddit:reddit": {
+    "n": 4436,
+    "n_real": 1436,
+    "n_fake": 3000,
+    "accuracy": 0.6880072137060415,
+    "real_acc": 0.8196378830083565,
+    "ai_acc": 0.625,
+    "precision": 0.8786316776007498,
+    "recall": 0.625,
+    "f1": 0.7304246201791975,
+    "roc_auc": 0.8005836815227483,
+    "pr_auc": 0.8811924517251125,
+    "balanced_accuracy": 0.7223189415041782
+   }
+  }
+ },
+ "test_phone": {
+  "overall": {
+   "n": 24,
+   "n_real": 24,
+   "n_fake": 0,
+   "accuracy": 0.7916666666666666,
+   "real_acc": 0.7916666666666666
+  },
+  "per_source": {
+   "my_phone": {
+    "n": 24,
+    "n_real": 24,
+    "n_fake": 0,
+    "accuracy": 0.7916666666666666,
+    "real_acc": 0.7916666666666666
+   }
+  }
+ }
+}

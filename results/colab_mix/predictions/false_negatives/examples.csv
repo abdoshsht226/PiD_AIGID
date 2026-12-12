@@ -1,0 +1,9 @@
+file,row,generator,label,p_fake,pred
+data-00001-of-00002.arrow,5628,BigGAN,1,0.000101,0
+data-00001-of-00002.arrow,5740,BigGAN,1,0.000502,0
+data-00001-of-00002.arrow,5301,BigGAN,1,0.001209,0
+data-00001-of-00002.arrow,6080,BigGAN,1,0.001472,0
+data-00002-of-00003.arrow,1306,ADM,1,0.001564,0
+data-00002-of-00003.arrow,147,ADM,1,0.002178,0
+data-00002-of-00003.arrow,389,ADM,1,0.002283,0
+data-00001-of-00002.arrow,4777,BigGAN,1,0.002828,0

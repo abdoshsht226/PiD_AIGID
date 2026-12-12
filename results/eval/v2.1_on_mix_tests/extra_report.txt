@@ -1,0 +1,37 @@
+Checkpoint: /content/weights/pid_resnet50_colab_full_best_epoch8.pth (epoch 8); threshold 0.5 on P(AI)
+
+== test_openfake: 12248 images (real 5285, AI 6963)
+   accuracy 0.6613 | real_acc 0.7531 | ai_acc 0.5916 | precision 0.7594 | recall 0.5916 | f1 0.6651 | roc_auc 0.7836 | pr_auc 0.8427 | balanced_accuracy 0.6723
+   source                           n     acc  real acc  AI acc
+   imagenet                      3000   0.980     0.980       -
+   docci                         2285   0.456     0.456       -
+   z-image-turbo                 1955   0.715         -   0.715
+   flux.2-klein-9b               1267   0.243         -   0.243
+   illustrious                    972   0.537         -   0.537
+   gpt-image-1.5                  828   0.711         -   0.711
+   midjourney-7                   574   0.995         -   0.995
+   veo-3                          347   0.565         -   0.565
+   wan-video-2.5                  184   0.505         -   0.505
+   recraft-v3                     137   0.000         -   0.000
+   ernie-image-turbo              109   0.706         -   0.706
+   sora-2                          85   0.376         -   0.376
+   lumina-17-2-25                  74   0.973         -   0.973
+   gpt-image-2                     72   0.375         -   0.375
+   seedream-v5.0                   68   0.265         -   0.265
+   ernie-image                     60   0.800         -   0.800
+   nano-banana-pro                 51   0.431         -   0.431
+   frames-23-1-25                  39   1.000         -   1.000
+   ideogram-2.0                    38   1.000         -   1.000
+   recraft-v2                      37   0.486         -   0.486
+   aurora-20-1-25                  34   0.588         -   0.588
+   halfmoon-4-4-25                 32   1.000         -   1.000
+
+== test_reddit: 4436 images (real 1436, AI 3000)
+   accuracy 0.4858 | real_acc 0.5808 | ai_acc 0.4403 | precision 0.6869 | recall 0.4403 | f1 0.5367 | roc_auc 0.5239 | pr_auc 0.6925 | balanced_accuracy 0.5106
+   source                           n     acc  real acc  AI acc
+   reddit:reddit                 4436   0.486     0.581   0.440
+
+== test_phone: 24 images (real 24, AI 0)
+   accuracy 0.4583 | real_acc 0.4583
+   source                           n     acc  real acc  AI acc
+   my_phone                        24   0.458     0.458       -

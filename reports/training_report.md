@@ -160,3 +160,24 @@ All numbers come from `experiments/colab_full/training.log` and `training_histor
 Best = epoch 8. `best_model.pth`, `final_model.pth` and `latest_checkpoint.pth` were reloaded
 and re-validated at the end (val acc 0.9242, AUC 0.9826, loss 0.1677). The weights are in the
 GitHub release `v2.1`; this is now the model used by the app.
+
+## 9. Mixed-data continuation: v2.2
+
+| Item | Value |
+|---|---|
+| Where | Google Colab Pro, NVIDIA L4, `notebooks/training_mix_colab.ipynb` |
+| Start | v2.1 (`pid_resnet50_colab_full_best_epoch8.pth`) |
+| Data | 332,314 training images (167,010 real, 165,304 AI): the 172k GenImage SD v1.4 images of section 8, 40 OpenFake train shards (~160k images: LAION and Pexels photos, ~70 generators) and the user's phone photos (duplicates removed; 6 crops per training photo, 30 % of photos held out). Validation: 7,286 images (GenImage validation + one OpenFake validation shard) |
+| Pre-processing of the extra data | `scripts/prepare_extra_data.py`: crop to at most 512x512 at an 8-aligned offset, no resizing, stored losslessly (PNG) |
+| Config | `configs/training_config_mix.yaml`: AdamW lr 5e-5, wd 0.05, 500-step warm-up + cosine, batch 64, fp16 AMP, same augmentation, 3 epochs, early stopping patience 2 |
+| Time | ~20 min per epoch (mean GPU utilisation ~90 %) |
+
+| Epoch | Train loss | Train acc | Val loss | Val acc | Val F1 | Val ROC-AUC |
+|---|---|---|---|---|---|---|
+| 0 (v2.1) | - | - | 0.5650 | 0.7866 | 0.7721 | 0.8796 |
+| 1 | 0.3147 | 0.8546 | 0.3107 | 0.8568 | 0.8509 | 0.9396 |
+| 2 | 0.2853 | 0.8686 | 0.2905 | 0.8667 | 0.8614 | 0.9477 |
+| 3 | 0.2716 | 0.8756 | **0.2825** | **0.8703** | 0.8683 | **0.9498** |
+
+Best = epoch 3 (validation loss still falling, so more epochs would likely help). Weights:
+GitHub release `v2.2`.

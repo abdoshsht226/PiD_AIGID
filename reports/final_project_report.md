@@ -186,3 +186,12 @@ paper and the "Fake or JPEG?" bias study.
 * Conclusion: more data of the same generator helps clearly on held-out generators (mostly ADM)
   and a little on robustness, but does not solve JPEG robustness or phone-photo false alarms;
   those need training data with more diverse real photos and JPEG'd fakes.
+
+## M. Mixed-data model v2.2 (done)
+
+* v2.1 continued for 3 epochs on 332k images: GenImage SD v1.4, ~160k OpenFake images (real
+  LAION/Pexels photos, ~70 modern generators) and the user's phone photos.
+* GenImage test unchanged (accuracy 0.9815, ROC-AUC 0.9983); OpenFake unseen generators
+  0.661 -> 0.832; Reddit in-the-wild 0.486 -> 0.688; held-out phone photos 11/24 -> 19/24.
+* Still weak: JPEG robustness, Recraft v3 / Seedream / GPT Image 2, small phone test set.
+* v2.2 is now the app's model; weights in GitHub release `v2.2`.
