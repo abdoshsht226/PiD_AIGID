@@ -1,0 +1,41 @@
+file,true_class,source_or_generator,dataset,dataset_file,width,height,v2.2_prediction,v2.2_prob_ai_percent,correct
+real_01_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/ADM/data-00000-of-00003.arrow,500,375,Real,0.0,yes
+real_02_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/BigGAN/data-00000-of-00002.arrow,500,375,Real,0.0,yes
+real_03_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/Midjourney/data-00000-of-00019.arrow,375,500,Real,0.0,yes
+real_04_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/VQDM/data-00000-of-00003.arrow,500,375,Real,0.0,yes
+real_05_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/glide/data-00000-of-00003.arrow,500,334,Real,0.0,yes
+real_06_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/stable_diffusion_v_1_4/data-00000-of-00008.arrow,600,395,Real,0.0,yes
+real_07_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/stable_diffusion_v_1_5/data-00000-of-00010.arrow,500,454,Real,0.0,yes
+real_08_genimage_imagenet.jpg,Real,ImageNet,GenImage (test split),data/test/wukong/data-00000-of-00008.arrow,500,375,Real,0.0,yes
+real_09_openfake_imagenet.jpg,Real,ImageNet,OpenFake (test split),core/test-00006 rg10,500,459,Real,0.0,yes
+real_10_openfake_imagenet.jpg,Real,ImageNet,OpenFake (test split),core/test-00000 rg0,500,375,Real,0.0,yes
+real_11_openfake_imagenet.jpg,Real,ImageNet,OpenFake (test split),core/test-00000 rg0,322,311,Real,0.0,yes
+real_12_openfake_imagenet.jpg,Real,ImageNet,OpenFake (test split),core/test-00006 rg10,500,375,Real,0.0,yes
+real_13_openfake_imagenet.jpg,Real,ImageNet,OpenFake (test split),core/test-00006 rg10,500,333,Real,0.0,yes
+real_14_openfake_docci.jpg,Real,DOCCI,OpenFake (test split),core/test-00000 rg0,1536,2048,Real,0.7,yes
+real_15_openfake_docci.jpg,Real,DOCCI,OpenFake (test split),core/test-00006 rg10,2048,1536,Real,1.0,yes
+real_16_openfake_docci.jpg,Real,DOCCI,OpenFake (test split),core/test-00006 rg10,2048,1536,Real,5.1,yes
+real_17_openfake_docci.jpg,Real,DOCCI,OpenFake (test split),core/test-00000 rg0,480,360,Real,6.4,yes
+real_18_openfake_docci.jpg,Real,DOCCI,OpenFake (test split),core/test-00000 rg0,1535,2048,Real,8.5,yes
+real_19_openfake_docci.jpg,Real,DOCCI,OpenFake (test split),core/test-00006 rg10,2048,1535,Real,9.3,yes
+real_20_openfake_docci_MISSED.jpg,Real,DOCCI,OpenFake (test split),core/test-00000 rg0,360,480,AI-generated,51.1,NO
+fake_01_genimage_adm.png,AI-generated,ADM,GenImage (test split),data/test/ADM/data-00002-of-00003.arrow,256,256,AI-generated,100.0,yes
+fake_02_genimage_midjourney.png,AI-generated,Midjourney,GenImage (test split),data/test/Midjourney/data-00018-of-00019.arrow,1024,1024,AI-generated,100.0,yes
+fake_03_genimage_midjourney.png,AI-generated,Midjourney,GenImage (test split),data/test/Midjourney/data-00018-of-00019.arrow,1024,1024,AI-generated,100.0,yes
+fake_04_genimage_vqdm.png,AI-generated,VQDM,GenImage (test split),data/test/VQDM/data-00002-of-00003.arrow,256,256,AI-generated,100.0,yes
+fake_05_genimage_glide.png,AI-generated,glide,GenImage (test split),data/test/glide/data-00002-of-00003.arrow,256,256,AI-generated,100.0,yes
+fake_06_genimage_stable-diffusion-v-1-4.png,AI-generated,stable_diffusion_v_1_4,GenImage (test split),data/test/stable_diffusion_v_1_4/data-00007-of-00008.arrow,512,512,AI-generated,100.0,yes
+fake_07_genimage_stable-diffusion-v-1-5.png,AI-generated,stable_diffusion_v_1_5,GenImage (test split),data/test/stable_diffusion_v_1_5/data-00009-of-00010.arrow,512,512,AI-generated,100.0,yes
+fake_08_genimage_wukong.png,AI-generated,wukong,GenImage (test split),data/test/wukong/data-00007-of-00008.arrow,512,512,AI-generated,100.0,yes
+fake_09_openfake_midjourney-7.png,AI-generated,midjourney-7,OpenFake (test split),core/test-00006 rg10,1200,960,AI-generated,100.0,yes
+fake_10_openfake_gpt-image-1.5.png,AI-generated,gpt-image-1.5,OpenFake (test split),core/test-00000 rg0,1536,1024,AI-generated,100.0,yes
+fake_11_openfake_flux.2-klein-9b.jpg,AI-generated,flux.2-klein-9b,OpenFake (test split),core/test-00000 rg0,1024,1024,AI-generated,99.7,yes
+fake_12_openfake_z-image-turbo.png,AI-generated,z-image-turbo,OpenFake (test split),core/test-00006 rg10,880,1176,AI-generated,100.0,yes
+fake_13_openfake_illustrious.png,AI-generated,illustrious,OpenFake (test split),core/test-00000 rg0,768,1280,AI-generated,100.0,yes
+fake_14_openfake_veo-3.jpg,AI-generated,veo-3,OpenFake (test split),core/test-00006 rg10,1280,720,AI-generated,96.8,yes
+fake_15_openfake_wan-video-2.5.jpg,AI-generated,wan-video-2.5,OpenFake (test split),core/test-00000 rg0,810,1138,AI-generated,84.9,yes
+fake_16_openfake_ideogram-2.0.png,AI-generated,ideogram-2.0,OpenFake (test split),core/test-00006 rg10,1280,800,AI-generated,100.0,yes
+fake_17_openfake_sora-2.jpg,AI-generated,sora-2,OpenFake (test split),core/test-00000 rg0,720,1280,AI-generated,97.9,yes
+fake_18_openfake_ernie-image-turbo.jpg,AI-generated,ernie-image-turbo,OpenFake (test split),core/test-00000 rg0,1024,1024,AI-generated,83.0,yes
+fake_19_openfake_gpt-image-2.jpg,AI-generated,gpt-image-2,OpenFake (test split),core/test-00006 rg10,2160,3240,AI-generated,80.8,yes
+fake_20_openfake_recraft-v3_MISSED.jpg,AI-generated,recraft-v3,OpenFake (test split),core/test-00000 rg0,600,600,Real,0.0,NO

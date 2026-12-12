@@ -9,6 +9,7 @@ generators, in-the-wild images and phone photos.
 
 **Try it online: [PiD AI Image Detector on Hugging Face](https://huggingface.co/spaces/TheHomelander226/pid-ai-image-detector)**
 (the model runs in your browser, so images are not uploaded).
+Labelled real and AI test images to try it with are in [demo_samples/](demo_samples/).
 
 **Current model: [v2.2](https://github.com/abdoshsht226/PiD_AIGID/releases/tag/v2.2)**
 (GenImage + OpenFake + phone photos, 332k training images): 98.2 % accuracy / 0.998 ROC-AUC on
