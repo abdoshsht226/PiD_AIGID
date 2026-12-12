@@ -7,6 +7,9 @@ training and evaluation pipeline, continues training from the existing checkpoin
 evaluates the result on the official GenImage test split of eight generators and on modern
 generators, in-the-wild images and phone photos.
 
+**Try it online: [PiD AI Image Detector on Hugging Face](https://huggingface.co/spaces/TheHomelander226/pid-ai-image-detector)**
+(the model runs in your browser, so images are not uploaded).
+
 **Current model: [v2.2](https://github.com/abdoshsht226/PiD_AIGID/releases/tag/v2.2)**
 (GenImage + OpenFake + phone photos, 332k training images): 98.2 % accuracy / 0.998 ROC-AUC on
 the GenImage test split, 83.2 % on 21 OpenFake generators it never saw, 68.8 % on in-the-wild
