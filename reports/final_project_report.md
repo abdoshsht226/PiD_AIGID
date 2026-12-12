@@ -22,7 +22,7 @@ limitation; **not done** = not executed.
 
 | Item | Value |
 |---|---|
-| Colab connection | **done (second stage)**: the first 15 epochs ran on the local GPU because no Colab integration was available at the time; the full-data continuation (section L) then ran on Google Colab Pro (NVIDIA L4) with `notebooks/training_colab.ipynb` and was evaluated with `notebooks/evaluation_colab.ipynb`. |
+| Colab connection | **done (second stage)**: the first 15 epochs ran on the local GPU because no Colab integration was available at the time; the full-data continuation (section L) then ran on Google Colab Pro (NVIDIA L4), as did the v2.2 mixed-data run (`notebooks/training_mix_colab.ipynb`). |
 | GPU | NVIDIA GeForce RTX 3050 6GB Laptop GPU (verified with `nvidia-smi` and `torch.cuda.get_device_name`) |
 | VRAM | 6.0 GiB (peak allocated by training: 2.1 GiB) |
 | CUDA | 12.8 (PyTorch wheel), driver 621.47 |
@@ -55,8 +55,7 @@ limitation; **not done** = not executed.
 * Duration: 43.5 min + 11.4 min of GPU training (plus ~2.7 h for the six ablations, some of it slowed by the laptop sleeping).
 * Best validation result: epoch 12, val loss 0.1948, accuracy 0.910, F1 0.911, ROC-AUC 0.976
   (JPEG-mixed validation set).
-* History: `logs/training_history.csv` / `.json`, `logs/training.log`;
-  per-run copies in `experiments/<run>/`.
+* History and logs: `experiments/<run>/training_history.csv` / `.json`, `experiments/<run>/training.log`.
 * Resume: tested by a hard kill (`experiments/resume_test/training.log`) and used for the
   extension run.
 
@@ -122,11 +121,11 @@ Full tables: `reports/evaluation_report.md`, `results/eval/improved_jpegaug/`.
 | Best model (epoch 12) | `results/checkpoints/best_model.pth`; release asset `pid_resnet50_best_epoch12.pth` |
 | Final model (epoch 15) | `results/checkpoints/final_model.pth`; release asset `pid_resnet50_final_epoch15.pth` |
 | Latest resumable checkpoint | `results/checkpoints/latest_checkpoint.pth`; release asset `latest_checkpoint_epoch15_resumable.pth` |
-| Configs | `configs/training_config.yaml`, `configs/model_config.yaml`, `configs/data_plan.json`, `experiments/*/config_used.yaml` |
-| Class mapping / pre-processing | stored inside every new checkpoint (`class_names`, `positive_class`, `preprocessing`) and in `configs/model_config.yaml` |
+| Configs | `configs/training_config.yaml`, `configs/training_config_mix.yaml`, `configs/data_plan*.json`, `experiments/*/config_used.yaml` |
+| Class mapping / pre-processing | stored inside every new checkpoint (`class_names`, `positive_class`, `preprocessing`)  |
 | Reports | `reports/project_audit.md`, `training_report.md`, `evaluation_report.md`, `technical_report.md`, this file |
-| Notebooks | `notebooks/training_colab.ipynb`, `notebooks/evaluation_colab.ipynb` (written, **not executed** on Colab) |
-| Logs / history | `logs/`, `experiments/*/training.log`, `experiments/*/training_history.csv` |
+| Notebooks | `notebooks/training_mix_colab.ipynb` (the v2.2 run: data preparation, training and evaluation) |
+| Logs / history | `experiments/*/training.log`, `experiments/*/training_history.csv` |
 
 The model loads outside any training runtime with `src/model.py::load_model` (verified for all
 three files and for the stripped release weights).
@@ -142,7 +141,7 @@ three files and for the stripped release weights).
   `requirements.txt`, `.gitignore`; moved to `legacy/original_src/`: `pipeline.py`,
   `stream_data.py`, `testing.py`, `__try_out.py`; added: `src/data.py`, `src/loader.py`,
   `src/train.py`, `src/evaluate.py`, `src/visualize.py`, `src/explain.py`, `configs/`,
-  `scripts/`, `notebooks/`, `reports/`, `results/` (metrics, figures, predictions), `logs/`,
+  `scripts/`, `notebooks/`, `reports/`, `results/` (metrics, figures, predictions),
   `experiments/*/` (logs and histories), `README.md`.
 * Release: pre-release `v2.0-dl-improvements` on the branch, with the three model files and
   their SHA-256 sums. The weights inherit GenImage's non-commercial licence terms.

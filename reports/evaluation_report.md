@@ -216,7 +216,7 @@ independent dataset; JPEG robustness measured at fixed qualities on both classes
 ## 10. Final model: full-data Colab training (172k images)
 
 The model of the training report, section 8, evaluated on the same 32,000 official test images
-with `notebooks/evaluation_colab.ipynb` (Colab L4). The 28k-image model was re-evaluated in the
+on Colab (L4). The 28k-image model was re-evaluated in the
 same run; its numbers match section 2 to within 0.0001. Files: `results/eval/colab_full/`,
 figures and Grad-CAM in `results/colab_full/`.
 

@@ -1,6 +1,6 @@
 # Training report
 
-All numbers below come from `logs/training.log`, `logs/training_history.csv` and
+All numbers below come from `experiments/<run>/training.log` and
 `experiments/<run>/training_history.csv`, which the training script writes itself.
 
 ## 1. Environment (verified at run time)
@@ -101,7 +101,7 @@ Per-epoch history (validation = JPEG-mixed SD v1.4 hold-out):
 | 14 | 0.220 | 0.899 | 0.199 | 0.912 | 0.931 | 0.895 | 0.912 | 0.975 | 1.3e-5 | 95 % |
 | 15 | 0.211 | 0.903 | 0.205 | 0.907 | 0.926 | 0.888 | 0.907 | 0.974 | 7.9e-6 | 88 % |
 
-(all rows in `logs/training_history.csv` / `.json`; figure `results/visualizations/training_curves.png`).
+(all rows in `experiments/improved_jpegaug_ext/training_history.csv` / `.json`; figure `results/visualizations/training_curves.png`).
 Train and validation loss stay close (0.213 vs 0.195), so there is no sign of over-fitting;
 the plateau comes from the task (detecting JPEG-compressed fakes is hard), not from the
 optimiser. Training accuracy is measured on augmented images and is therefore lower than the
@@ -128,7 +128,7 @@ clean test accuracy.
 | `results/checkpoints/best_model.pth` | epoch 12, lowest validation loss; used by the app and all reported test numbers |
 | `results/checkpoints/final_model.pth` | epoch 15, state when training stopped |
 | `results/checkpoints/latest_checkpoint.pth` | epoch 15 with optimizer, scheduler, AMP scaler, RNG, config and history: `python src/train.py --config configs/training_config.yaml --resume results/checkpoints/latest_checkpoint.pth` |
-| `logs/training.log`, `logs/training_history.csv/.json` | full log and per-epoch history (epochs 0-15) |
+| `experiments/improved_jpegaug/` and `improved_jpegaug_ext/` (`training.log`, `training_history.csv/.json`) | full logs and per-epoch history (epochs 0-15) |
 
 The `.pth` files are not in git (size); they are attached to the GitHub release.
 
@@ -138,10 +138,10 @@ All numbers come from `experiments/colab_full/training.log` and `training_histor
 
 | Item | Value |
 |---|---|
-| Where | Google Colab Pro, **NVIDIA L4** (24 GB), run with `notebooks/training_colab.ipynb`; checkpoints, log and history written to Google Drive |
+| Where | Google Colab Pro, **NVIDIA L4** (24 GB), run with a Colab notebook (superseded by `notebooks/training_mix_colab.ipynb`); checkpoints, log and history written to Google Drive |
 | Start | `best_model.pth` of section 7 (epoch 12 of the local run) |
 | Data | ~172k SD v1.4 images: 100 of the 189 train files (`configs/data_plan_full.json`), ~6x the local run; same 3,403-image validation set |
-| Config | `configs/training_config_colab.yaml`: AdamW lr 5e-5, wd 0.05, 300-step warm-up + cosine to 1 %, batch 64, fp16 AMP, clip 1.0, same augmentation (flip, JPEG p 0.5 q 65-100, blur p 0.1), early stopping on val loss (patience 3) |
+| Config | `experiments/colab_full/config_used.yaml`: AdamW lr 5e-5, wd 0.05, 300-step warm-up + cosine to 1 %, batch 64, fp16 AMP, clip 1.0, same augmentation (flip, JPEG p 0.5 q 65-100, blur p 0.1), early stopping on val loss (patience 3) |
 | Epochs | 8 (all improved validation loss, so early stopping never triggered), ~45-50 min each; mean GPU utilisation ~30 %, i.e. limited by image decoding on the CPU cores |
 | Interruptions | Colab disconnected twice; both times training resumed from `latest_checkpoint.pth` on Drive (epoch 2 step 5,400 and epoch 4 step 10,800) |
 

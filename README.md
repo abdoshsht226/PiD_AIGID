@@ -2,10 +2,17 @@
 
 A binary detector, **REAL** photograph vs **AI-GENERATED** image, that implements the residual
 of *"PiD: Generalized AI-Generated Images Detection with Pixelwise Decomposition Residuals"*
-and classifies it with a ResNet-50. This branch (`deep-learning-improvements`) audits the
-original project, fixes its data, training and evaluation pipeline, continues training from
-the existing checkpoint on a GPU, and evaluates the result on the official GenImage test split
-of eight generators.
+and classifies it with a ResNet-50. This work audits the original project, fixes its data,
+training and evaluation pipeline, continues training from the existing checkpoint, and
+evaluates the result on the official GenImage test split of eight generators and on modern
+generators, in-the-wild images and phone photos.
+
+**Current model: [v2.2](https://github.com/abdoshsht226/PiD_AIGID/releases/tag/v2.2)**
+(GenImage + OpenFake + phone photos, 332k training images): 98.2 % accuracy / 0.998 ROC-AUC on
+the GenImage test split, 83.2 % on 21 OpenFake generators it never saw, 68.8 % on in-the-wild
+Reddit images and 19 / 24 held-out phone photos.
+Versions: v2.0 (28k GenImage images, laptop GPU) -> v2.1 (172k, Colab) -> v2.2 (mixed data,
+Colab); details in section 5.
 
 Reports: [audit](reports/project_audit.md) · [training](reports/training_report.md) ·
 [evaluation](reports/evaluation_report.md) · [technical report](reports/technical_report.md) ·
@@ -172,7 +179,7 @@ python src/train.py --config configs/training_config.yaml --resume experiments/i
 bash scripts/run_experiments.sh            # main run + all ablations + evaluation
 python src/evaluate.py --checkpoint results/checkpoints/best_model.pth --name improved --robustness
 python scripts/summarize.py                # experiment_comparison.csv
-python src/visualize.py --history logs/training_history.csv --eval results/eval/improved_jpegaug \
+python src/visualize.py --history experiments/improved_jpegaug_ext/training_history.csv --eval results/eval/improved_jpegaug \
        --compare results/eval/original_ckpt81 results/eval/abl_no_jpeg_aug \
        --labels "original ckpt81" "no JPEG aug" "improved (JPEG aug)" --ablation results/metrics/experiment_comparison.csv
 python src/explain.py --checkpoint results/checkpoints/best_model.pth --eval results/eval/improved_jpegaug
@@ -180,16 +187,14 @@ python src/explain.py --checkpoint results/checkpoints/best_model.pth --eval res
 
 `train.py` refuses to run without a CUDA GPU (`require_cuda: true`).
 
-**Full-data training on Google Colab.** `notebooks/training_colab.ipynb` continues from the
-released best model on ~172k SD v1.4 images (100 train files, `configs/data_plan_full.json`,
-`configs/training_config_colab.yaml`) with the same validation set. Open it in Colab
-(File -> Open notebook -> GitHub -> `abdoshsht226/PiD_AIGID`), choose a GPU runtime and Run all;
-checkpoints, logs and history go to Google Drive (`MyDrive/PiD_AIGID/`) and a re-run resumes from
-`latest_checkpoint.pth`. `notebooks/evaluation_colab.ipynb` then evaluates the result on the
-same test split and compares it with the local model. The starting weights' validation loss is
-the reference for `best_model.pth`, so continued training never replaces it with a worse model.
+**Full-data training on Google Colab (v2.1).** Continued from v2.0 on ~172k SD v1.4 images
+(100 train files, `configs/data_plan_full.json`); the exact configuration is saved in
+`experiments/colab_full/config_used.yaml`. The starting weights' validation loss is the
+reference for `best_model.pth`, so continued training never replaces it with a worse model.
 
-**Mixed-data training (v2.2).** `notebooks/training_mix_colab.ipynb` continues from v2.1 and
+**Mixed-data training (v2.2).** `notebooks/training_mix_colab.ipynb` (open it in Colab via
+File -> Open notebook -> GitHub -> `abdoshsht226/PiD_AIGID`, choose an L4 GPU and Run all;
+everything is saved on Google Drive and a re-run resumes) continues from v2.1 and
 adds ~160k images of [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake)
 (CC BY-NC 4.0; real LAION/Pexels photos and ~70 modern generators such as GPT Image, Imagen 4,
 DALL-E 3, Midjourney 6 and Flux) plus the user's own phone photos from
@@ -205,17 +210,16 @@ and 3 epochs of ~20 min on an L4; validation loss fell every epoch (0.565 -> 0.2
 
 ```
 src/        pid.py (residual), data.py, loader.py, model.py, train.py, evaluate.py,
-            metrics.py, visualize.py, explain.py, inference.py
+            evaluate_extra.py, metrics.py, visualize.py, explain.py, inference.py
 app.py, templates/   Flask app
-configs/    training_config.yaml, model_config.yaml, data_plan.json
-scripts/    plan_downloads.py, download_data.py, dataset_stats.py, run_experiments.sh, summarize.py
+configs/    training_config.yaml (v2.0), training_config_mix.yaml (v2.2), data_plan*.json
+scripts/    download_data.py, prepare_extra_data.py, dataset_stats.py, run_experiments.sh, summarize.py
 experiments/<run>/   config_used.yaml, training.log, training_history.csv/json (weights not in git)
 results/    eval/ (per-model metrics, predictions, robustness), eval_zero_pad/, metrics/,
             visualizations/, predictions/ (28k model), colab_full/ (v2.1), colab_mix/ (v2.2)
-logs/       training.log, training_history.csv/json of the final model
 reports/    audit, training, evaluation, technical and final reports
-legacy/     the original implementation, unchanged
-notebooks/  Colab notebooks
+legacy/     the original implementation, unchanged, and its training logs (original_outputs/)
+notebooks/  Colab notebook of the v2.2 run
 ```
 
 ## 11. Limitations

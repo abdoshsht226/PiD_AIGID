@@ -36,8 +36,8 @@ softmax -> argmax.
 
 The Hugging Face copy (`abdallahelsheshtawy/pid-aigid-checkpoints2`) returns 401 (private repo),
 so the local copy was used; it is never modified.
-`checkpoints/checkpoint_shard_174.zip` is a later checkpoint saved in torch's zip format with a
-`.zip` extension (it loads with `torch.load`); it is the only checkpoint tracked in git, while
+`checkpoints/checkpoint_shard_174.zip` (removed from the repository later; still in git history) was a later checkpoint saved in torch's zip format with a
+`.zip` extension (it loads with `torch.load`); it was the only checkpoint tracked in git, while
 `get_model()` only globbed `*.pth`, so a fresh clone could not load any model.
 
 ## 3. Dataset findings
@@ -94,8 +94,8 @@ library (1,306 train files split contiguously, ~7 files per shard) and by readin
 | Only accuracy logged; no loss, precision/recall, AUC | Medium | cannot see the precision/recall balance, cannot choose a threshold |
 | Rolling checkpoint deletes the previous file before the new one is safely written (the delete happens first) | Medium | a crash between delete and save loses the checkpoint |
 | Resume restarts at the beginning of a shard and from `epoch` only; no scheduler/RNG state | Low | non-exact resume |
-| `train_log.txt`/`metrics.txt` val accuracy 99.2-99.6 % | Info | this is ADM-train accuracy for a Midjourney-trained model, not a test result |
-| `test_log.txt` 93-94 % per shard | Info | on train-split ADM/BigGAN/MJ files, with the best checkpoint at the time |
+| `legacy/original_outputs/train_log.txt`/`metrics.txt` val accuracy 99.2-99.6 % | Info | this is ADM-train accuracy for a Midjourney-trained model, not a test result |
+| `legacy/original_outputs/test_log.txt` 93-94 % per shard | Info | on train-split ADM/BigGAN/MJ files, with the best checkpoint at the time |
 
 ## 5. Code-quality findings
 
