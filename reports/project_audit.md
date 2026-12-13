@@ -1,8 +1,8 @@
 # PiD_AIGID: project audit
 
 Audit date: 2026-12-09. Scope: everything on `main` at commit `7dfda48` plus the
-local checkpoints. The original implementation is preserved unchanged in
-`legacy/original_src/` and `legacy/original_app.py` (and in git history on `main`).
+local checkpoints. The original implementation is kept in git history
+(commit `7dfda48` on `main`, folder `legacy/` until it was removed).
 
 ## 1. Existing architecture and workflow
 
@@ -94,8 +94,8 @@ library (1,306 train files split contiguously, ~7 files per shard) and by readin
 | Only accuracy logged; no loss, precision/recall, AUC | Medium | cannot see the precision/recall balance, cannot choose a threshold |
 | Rolling checkpoint deletes the previous file before the new one is safely written (the delete happens first) | Medium | a crash between delete and save loses the checkpoint |
 | Resume restarts at the beginning of a shard and from `epoch` only; no scheduler/RNG state | Low | non-exact resume |
-| `legacy/original_outputs/train_log.txt`/`metrics.txt` val accuracy 99.2-99.6 % | Info | this is ADM-train accuracy for a Midjourney-trained model, not a test result |
-| `legacy/original_outputs/test_log.txt` 93-94 % per shard | Info | on train-split ADM/BigGAN/MJ files, with the best checkpoint at the time |
+| original `train_log.txt`/`metrics.txt` val accuracy 99.2-99.6 % | Info | this is ADM-train accuracy for a Midjourney-trained model, not a test result |
+| original `test_log.txt` 93-94 % per shard | Info | on train-split ADM/BigGAN/MJ files, with the best checkpoint at the time |
 
 ## 5. Code-quality findings
 

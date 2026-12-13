@@ -3,7 +3,7 @@
   python app.py                       # http://localhost:5000
   PID_MODEL_PATH=... python app.py    # choose another checkpoint
 
-Fixes against the original app (kept in legacy/original_app.py):
+Fixes against the original app (original version in git history, commit 7dfda48):
   * loads the trained best model (results/checkpoints/best_model.pth), not the
     rolling training checkpoint, and never builds an optimizer;
   * preprocessing is exactly the evaluation pipeline: RGB conversion, a

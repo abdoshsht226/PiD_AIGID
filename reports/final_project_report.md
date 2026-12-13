@@ -16,7 +16,7 @@ limitation; **not done** = not executed.
   (3) SGD without momentum/schedule, no AMP, accuracy-only logging; (4) small images were
   zero-padded (BigGAN 128 px -> 75 % black crop); (5) the app used a random crop and the
   rolling training checkpoint; (6) checkpoint files without scheduler/scaler/RNG state.
-* **Implemented**: everything in sections C-H below; original code kept in `legacy/`.
+* **Implemented**: everything in sections C-H below; original code kept in git history (commit `7dfda48`).
 
 ## B. Training environment
 

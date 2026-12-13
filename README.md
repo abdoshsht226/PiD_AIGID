@@ -222,7 +222,6 @@ experiments/<run>/   config_used.yaml, training.log, training_history.csv/json (
 results/    eval/ (per-model metrics, predictions, robustness), eval_zero_pad/, metrics/,
             visualizations/, predictions/ (28k model), colab_full/ (v2.1), colab_mix/ (v2.2)
 reports/    audit, training, evaluation, technical and final reports
-legacy/     the original implementation, unchanged, and its training logs (original_outputs/)
 notebooks/  Colab notebook of the v2.2 run
 ```
 

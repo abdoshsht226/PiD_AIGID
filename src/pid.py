@@ -8,7 +8,7 @@ residual the classifier sees. The numerics below are kept identical to the
 original implementation so that the existing checkpoint (checkpoint_shard_81)
 stays valid.
 
-Changes against the original file (see legacy/original_src/pid.py):
+Changes against the original file (original version in git history, commit 7dfda48):
   * every input is converted with PIL ``convert("RGB")`` first, so palette (P),
     LA, CMYK and 16-bit images no longer crash or get mis-handled;
   * the crop is split from the residual so that augmentations can run between
